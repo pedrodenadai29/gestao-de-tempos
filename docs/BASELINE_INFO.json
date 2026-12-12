@@ -1,0 +1,55 @@
+{
+  "baseline_id": "GT-BL-20261021",
+  "documentation_version": "1.0.0",
+  "analysis_date": "2026-10-21",
+  "timezone": "America/Sao_Paulo",
+  "source_filename": "facchini-gestao-de-tempos.zip",
+  "source_size_bytes": 82936744,
+  "source_sha256": "518c8ef4eee1336de22f63d85df5de7c91adc781ef4920ad623603a8a0afe174",
+  "original_file_count": 13778,
+  "original_uncompressed_bytes": 207846278,
+  "categories": {
+    "configuracao": 4,
+    "dependencia_instalada": 13638,
+    "codigo_python": 48,
+    "migracao": 8,
+    "dados_planilha": 6,
+    "log_operacional": 6,
+    "banco_de_dados": 4,
+    "template_django": 50,
+    "inicializador_windows": 4,
+    "documentacao_ou_dependencias": 4,
+    "estilos": 2,
+    "asset_vetorial": 2,
+    "codigo_javascript": 2
+  },
+  "reference_project_root": "facchini-gestao-de-tempos/",
+  "nested_duplicate_root": "facchini-gestao-de-tempos/facchini-gestao-de-tempos/",
+  "duplicate_differences": [
+    "gestao_tempos_teste.sqlite3",
+    "inicializacao-gestao-tempos-teste.log"
+  ],
+  "functional_changes": false,
+  "database_changes_in_delivery": false,
+  "baseline_files_preserved": true,
+  "instruction_source": {
+    "title": "Markdown.md colado",
+    "heading": "INSTRUÇÃO MESTRE DO PROJETO",
+    "sections": 44,
+    "read_lines": 1186,
+    "utf8_bytes": 29386
+  },
+  "validation_environment": {
+    "python": "3.12.14",
+    "django": "6.0.8",
+    "database": "SQLite",
+    "isolation": "Copies only; original files unchanged"
+  },
+  "validation_limits": [
+    "No executable browser available",
+    "Windows BAT not executed",
+    "PostgreSQL not executed",
+    "XLS file fixture not available",
+    "Concurrency and production volume not tested"
+  ]
+}
