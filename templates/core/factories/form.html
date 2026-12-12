@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{% if factory %}Editar fábrica{% else %}Nova fábrica{% endif %} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'factory_list' %}">Fábricas</a><span>›</span><span>{% if factory %}Editar{% else %}Nova{% endif %}</span></nav>
+<header class="page-header"><div><span class="eyebrow">Comparação multi-fábrica</span><h1>{% if factory %}Editar {{ factory.name }}{% else %}Nova fábrica{% endif %}</h1><p>O código e o nome identificam a unidade nas aferições e análises. Na importação, eles vêm das colunas M e N da planilha.</p></div></header>
+<section class="panel form-panel">
+  <form method="post" class="stack-form">{% csrf_token %}
+    <div class="form-grid">{% for field in form %}<div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div>
+    <div class="form-actions"><a class="btn btn-secondary" href="{% url 'factory_list' %}">Cancelar</a><button class="btn btn-primary" type="submit">Salvar fábrica</button></div>
+  </form>
+</section>
+{% endblock %}

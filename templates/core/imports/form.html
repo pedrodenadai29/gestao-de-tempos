@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Importar roteiros | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'import_list' %}">Importações</a><span>›</span><span>Importar planilha</span></nav>
+<header class="page-header"><div><span class="eyebrow">Carga direta e incremental</span><h1>Importar planilha de roteiros</h1><p>Selecione o Excel. O sistema valida, inclui apenas dados novos ou alterados e ignora automaticamente registros já existentes.</p></div></header>
+<div class="content-grid-2 wide-left import-single-step">
+  <section class="panel form-panel">
+    <form method="post" enctype="multipart/form-data" class="stack-form" data-import-form>{% csrf_token %}
+      <div class="import-drop">
+        <div class="import-drop-heading"><span class="upload-icon" aria-hidden="true">⇧</span><div><h3>Selecione a planilha Roteiros SAP.xlsx</h3><p>A validação e a importação ocorrem em um único fluxo. Arquivos idênticos são reconhecidos pelo hash e não são reprocessados.</p></div></div>
+        <div class="import-file-command">
+          <div class="import-file-control">{{ form.source_file }}</div>
+          <div class="import-inline-actions"><a class="btn btn-secondary" href="{% url 'import_list' %}">Cancelar</a><button class="btn btn-primary" type="submit" data-import-submit>Validar e importar <span aria-hidden="true">→</span></button></div>
+        </div>
+        {% if form.source_file.help_text %}<span class="help-text">{{ form.source_file.help_text }}</span>{% endif %}
+        {% if form.source_file.errors %}<span class="field-error">{{ form.source_file.errors|join:', ' }}</span>{% endif %}
+      </div>
+      <div class="import-behavior-grid">
+        <div><strong>Novos</strong><span>Incluídos automaticamente</span></div>
+        <div><strong>Alterados</strong><span>Atualizados com histórico</span></div>
+        <div><strong>Inalterados</strong><span>Ignorados sem retrabalho</span></div>
+        <div><strong>Inválidos</strong><span>Listados sem gravar o lote</span></div>
+      </div>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Layout reconhecido</span><h2>Colunas utilizadas</h2></div></div>
+    <div class="schema-grid">
+      <div class="schema-row internal"><b>A</b><span>Roteiro TOTVS (histórico)</span></div>
+      <div class="schema-row"><b>B</b><span>Grupo do roteiro no SAP</span></div>
+      <div class="schema-row"><b>C</b><span>Numerador no SAP</span></div>
+      <div class="schema-row"><b>D</b><span>Descrição do roteiro</span></div>
+      <div class="schema-row"><b>E</b><span>Operação</span></div>
+      <div class="schema-row"><b>F</b><span>Descrição da operação</span></div>
+      <div class="schema-row"><b>G</b><span>Grupo de máquina</span></div>
+      <div class="schema-row"><b>H–J</b><span>Preparação, homem e máquina</span></div>
+      <div class="schema-row"><b>K</b><span>Unidade SS / MM / HH</span></div>
+      <div class="schema-row"><b>M</b><span>Código da fábrica, quando disponível</span></div>
+      <div class="schema-row"><b>N</b><span>Nome da fábrica, quando disponível</span></div>
+    </div>
+    <div class="info-callout"><strong>Importação segura</strong><p>A ausência de um registro no arquivo não o apaga da base. O fluxo apenas inclui dados novos, atualiza alterações reais e preserva o histórico.</p></div>
+  </section>
+</div>
+{% endblock %}

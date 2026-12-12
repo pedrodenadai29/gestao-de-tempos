@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Importação #{{ batch.pk }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'import_list' %}">Importações</a><span>›</span><span>#{{ batch.pk }}</span></nav>
+<header class="page-header">
+  <div><span class="eyebrow">Resultado da validação e carga</span><h1>{{ batch.display_name }}</h1><p>SHA-256: <code>{{ batch.sha256|slice:':20' }}…</code> · enviado por {{ batch.created_by.username }} em {{ batch.created_at|date:'d/m/Y H:i' }}</p></div>
+  <div class="header-actions"><span class="status-badge {{ batch.status|status_class }}">{{ batch.get_status_display }}</span>{% if access_policy.can_edit_all %}<a class="btn btn-secondary" href="{% url 'import_create' %}">Importar planilha</a>{% endif %}</div>
+</header>
+
+{% if summary.message %}<div class="{% if summary.duplicate %}info{% else %}success{% endif %}-callout import-result-message"><strong>{% if summary.duplicate %}Processamento evitado.{% else %}Carga finalizada.{% endif %}</strong> {{ summary.message }}</div>{% endif %}
+
+<section class="panel preview-banner import-summary-banner">
+  <div class="preview-stat"><span>Linhas</span><strong>{{ batch.total_rows }}</strong></div>
+  <div class="preview-stat"><span>Válidas</span><strong>{{ batch.valid_rows }}</strong></div>
+  <div class="preview-stat"><span>Com erro</span><strong>{{ batch.error_rows }}</strong></div>
+  <div class="preview-stat"><span>Roteiros distintos</span><strong>{{ summary.unique_routes|default:batch.routes_created }}</strong></div>
+</section>
+
+<div class="content-grid-2 top-gap">
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Roteiros</span><h2>Inclusões e comparações</h2></div></div>
+    <dl class="detail-list import-result-list">
+      <div><dt>Criados</dt><dd class="metric-created">{{ batch.routes_created }}</dd></div>
+      <div><dt>Atualizados</dt><dd class="metric-updated">{{ batch.routes_updated }}</dd></div>
+      <div><dt>Já existentes e ignorados</dt><dd>{{ batch.routes_ignored }}</dd></div>
+      <div><dt>Com identificação SAP</dt><dd>{{ summary.sap_routes|default:'—' }}</dd></div>
+      <div><dt>Históricos sem identificação SAP</dt><dd>{{ summary.legacy_routes|default:'—' }}</dd></div>
+    </dl>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Operações e fábricas</span><h2>Resultado incremental</h2></div></div>
+    <dl class="detail-list import-result-list">
+      <div><dt>Operações criadas</dt><dd class="metric-created">{{ batch.operations_created }}</dd></div>
+      <div><dt>Operações atualizadas</dt><dd class="metric-updated">{{ batch.operations_updated }}</dd></div>
+      <div><dt>Operações ignoradas</dt><dd>{{ batch.operations_ignored }}</dd></div>
+      <div><dt>Fábricas criadas</dt><dd>{{ batch.factories_created }}</dd></div>
+      <div><dt>Fábricas atualizadas</dt><dd>{{ batch.factories_updated }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+{% if batch.status == 'PREVIEW' and batch.error_rows %}<div class="warning-callout top-gap"><strong>Nenhum dado foi importado.</strong> Corrija as linhas abaixo e envie uma nova planilha.</div>{% endif %}
+{% if summary.duplicate_completed_batch_id %}<div class="info-callout top-gap"><strong>Arquivo já conhecido.</strong> O conteúdo idêntico foi concluído originalmente no lote #{{ summary.duplicate_completed_batch_id }}.</div>{% endif %}
+{% if summary.processing_error %}<div class="warning-callout top-gap"><strong>Falha de processamento:</strong> {{ summary.processing_error }}</div>{% endif %}
+
+{% if summary.issues %}
+<section class="panel table-panel top-gap"><div class="panel-heading"><div><span class="eyebrow">Validação</span><h2>Inconsistências encontradas</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Linha</th><th>Problema</th></tr></thead><tbody>{% for issue in summary.issues %}<tr><td>{{ issue.row }}</td><td>{% for error in issue.errors %}<span class="status-badge danger">{{ error }}</span>{% endfor %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}{{ item.code }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'item_list' %}">Itens</a><span>›</span><span>{{ item.code }}</span></nav>
+<header class="page-header record-header">
+  <div>
+    <span class="eyebrow">{{ item.get_item_type_display }}</span>
+    <h1>{{ item.code }} <span class="title-muted">· {{ item.description }}</span></h1>
+    <div class="header-meta">
+      {% if visible_parent %}<span>Componente de <a href="{% url 'item_detail' visible_parent.pk %}">{{ visible_parent.code }}</a></span>{% endif %}
+      <span>{{ item_measurement_count }} aferições históricas</span>
+    </div>
+  </div>
+  <div class="header-actions record-actions" aria-label="Ações do registro">
+    {% if can_edit_item %}<a class="btn btn-secondary" href="{% url 'item_edit' item.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 20l4-1 12-12a2 2 0 0 0-4-4L4 15Z"/></svg><span>Editar item</span></a>
+    <form method="post" action="{% url 'item_delete' item.pk %}" data-confirm="O item {{ item.code }} será apagado definitivamente. A operação será bloqueada se existirem aferições ou itens filhos vinculados." data-confirm-title="Apagar item cadastrado?" data-confirm-eyebrow="Exclusão de cadastro" data-confirm-accept="Apagar item">{% csrf_token %}<button class="btn btn-danger-outline" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><span>Apagar item</span></button></form>
+    {% endif %}{% if can_register_item %}<a class="btn btn-primary" href="{% url 'measurement_create' %}?item={{ item.pk }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova aferição</span></a>{% endif %}
+  </div>
+</header>
+
+<section class="detail-kpis panel">
+  <div><span>Roteiros associados</span><strong>{{ links|length }}</strong><small>Opções para comparação</small></div>
+  <div><span>Fábricas aferidas</span><strong>{{ comparison.rows|length }}</strong><small>Último registro de cada unidade</small></div>
+  <div><span>Mediana aferida</span><strong>{% if comparison.recommended_seconds %}{{ comparison.recommended_seconds|minutes_per_piece }}{% else %}—{% endif %}</strong><small>Tempo homem por peça</small></div>
+  <div><span>Situação analítica</span><strong class="smaller">{{ comparison.diagnosis.title }}</strong><small>Requer julgamento técnico</small></div>
+</section>
+
+<div class="domain-callout top-gap">
+  <span class="domain-callout-icon">◎</span>
+  <div><strong>Aferição vinculada ao item, com comparação preservada</strong><p>O registro de campo pertence a este produto, conjunto ou peça. O roteiro selecionado para comparação permanece gravado e só pode ser alterado deliberadamente pela Engenharia durante a validação.</p></div>
+</div>
+
+<div class="content-grid-2 top-gap">
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Hierarquia de fabricação</span><h2>Composição do item</h2><p>Mostra os conjuntos e peças que usam este cadastro como item pai. Cada nível representa uma relação direta de montagem.</p></div></div>
+    <div class="hierarchy-guide"><span>Item atual</span><i aria-hidden="true">→</i><span>Subconjunto</span><i aria-hidden="true">→</i><span>Peça componente</span></div>
+    <div class="tree-list">
+      {% if tree %}{% include 'core/items/tree_node.html' with nodes=tree %}
+      {% else %}<div class="empty-state compact"><strong>Sem subitens.</strong><p>Cadastre conjuntos ou peças apontando este item como pai.</p></div>{% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Referências disponíveis</span><h2>Roteiros associados</h2></div>{% if can_edit_item %}<a href="{% url 'item_routes_edit' item.pk %}">Editar roteiros associados →</a>{% endif %}</div>
+    <div class="attention-list">
+      {% for link in links %}
+      <div class="attention-item static">
+        <span class="attention-icon {% if link.is_primary %}success{% else %}info{% endif %}">⌘</span>
+        <span><a href="{% url 'route_detail' link.route_id %}"><strong>{{ link.route.description }}</strong></a><small>SAP {{ link.route.sap_identifier }} · TOTVS {{ link.route.totvs_route }}</small></span>
+        <span>{% if link.is_primary %}<span class="status-badge success">Principal</span>{% endif %}<a class="micro-link" href="{% url 'comparison' %}?item={{ item.pk }}&route={{ link.route_id }}">Analisar</a></span>
+      </div>
+      {% empty %}<div class="empty-state compact"><strong>Nenhum roteiro associado.</strong><p>Associe uma referência para analisar os tempos aferidos.</p></div>{% endfor %}
+    </div>
+
+    {% if can_edit_item %}<form class="inline-form-wrap" method="post" action="{% url 'item_route_add' item.pk %}">
+      {% csrf_token %}
+      <div class="autocomplete-wrap grow">
+        <input class="form-control" id="itemRouteSearch" placeholder="Pesquisar roteiro, SAP, TOTVS ou descrição..." data-route-autocomplete="1" autocomplete="off">
+        <input type="hidden" name="route_id" id="itemRouteId">
+        <div class="autocomplete-results is-hidden"></div>
+      </div>
+      <button class="btn btn-secondary" type="submit">Associar</button>
+    </form>{% else %}<div class="readonly-callout">Cadastro compartilhado ou de outra fábrica: consulta disponível; edição pelo responsável global.</div>{% endif %}
+  </section>
+</div>
+
+{% if primary_route %}
+<section class="panel table-panel top-gap">
+  <div class="panel-heading">
+    <div><span class="eyebrow">Roteiro principal de análise</span><h2>{{ primary_route.description }}</h2></div>
+    <a href="{% url 'comparison' %}?item={{ item.pk }}&route={{ primary_route.pk }}">Analisar aferições →</a>
+  </div>
+  <div class="detail-kpis embedded">
+    <div><span>Preparação</span><strong>{{ primary_totals.preparation_seconds|minutes_per_piece }}</strong></div>
+    <div><span>Tempo homem</span><strong>{{ primary_totals.labor_seconds|minutes_per_piece }}</strong></div>
+    <div><span>Tempo máquina</span><strong>{{ primary_totals.machine_seconds|minutes_per_piece }}</strong></div>
+    <div><span>Identificações</span><strong class="smaller">SAP {{ primary_route.sap_identifier }} · TOTVS {{ primary_route.totvs_route }}</strong></div>
+  </div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Operação</th><th>Descrição</th><th>GM</th><th>Preparação</th><th>Tempo homem</th><th>Tempo máquina</th></tr></thead>
+    <tbody>
+      {% for op in primary_operations %}
+      <tr><td><strong>{{ op.operation_code }}</strong></td><td>{{ op.description }}</td><td>{{ op.machine_group|default:'—' }}</td><td class="time-value">{{ op.preparation_seconds|duration }}</td><td class="time-value">{{ op.labor_seconds|duration }}</td><td class="time-value">{{ op.machine_seconds|duration }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<section class="panel table-panel top-gap">
+  <div class="panel-heading">
+    <div><span class="eyebrow">Histórico real</span><h2>Aferições do item</h2></div>
+    <a href="{% url 'comparison' %}?item={{ item.pk }}{% if primary_route %}&route={{ primary_route.pk }}{% endif %}">Comparar fábricas →</a>
+  </div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Data</th><th>Fábrica</th><th>Aferição</th><th>Quantidade</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for measurement in measurements %}
+      <tr>
+        <td>{{ measurement.measurement_date|date:'d/m/Y' }}</td>
+        <td>{{ measurement.factory.name }}</td>
+        <td><a class="table-primary" href="{% url 'measurement_detail' measurement.pk %}">{{ measurement.number }}</a></td>
+        <td>{{ measurement.total_quantity|number_pt:2 }}</td>
+        <td><span class="status-badge {{ measurement.status|status_class }}">{{ measurement.get_status_display }}</span></td>
+      </tr>
+      {% empty %}<tr><td colspan="5"><div class="empty-state compact">Nenhuma aferição registrada.</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

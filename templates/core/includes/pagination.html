@@ -1,0 +1,8 @@
+{% load core_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Paginação">
+  {% if page_obj.has_previous %}<a href="?{% querystring request page=page_obj.previous_page_number %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?{% querystring request page=page_obj.next_page_number %}">Próxima →</a>{% endif %}
+</nav>
+{% endif %}

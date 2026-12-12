@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Importações | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><span class="eyebrow">Governança da base</span><h1>Importações de roteiros</h1><p>Cada upload é validado e auditável; registros inalterados são ignorados e o histórico é preservado.</p></div>
+  {% if access_policy.can_edit_all %}<a class="btn btn-primary" href="{% url 'import_create' %}">⇧ Importar planilha</a>{% endif %}
+</header>
+<form class="filter-bar" method="get" data-live-filter>
+  <div class="filter-search"><span aria-hidden="true">⌕</span><input name="q" value="{{ q }}" data-live-search placeholder="Arquivo ou usuário..." autocomplete="off" aria-label="Pesquisar importações"></div>
+  <select class="form-select compact" name="status" aria-label="Status da importação"><option value="">Todos os status</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <a class="btn btn-ghost btn-clear" href="{% url 'import_list' %}">Limpar Filtros</a>
+</form>
+<section class="panel table-panel">
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Lote</th><th>Arquivo</th><th>Data</th><th>Linhas</th><th>Roteiros novos</th><th>Operações novas</th><th>Ignoradas</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for batch in page_obj %}
+      <tr><td><a class="table-primary" href="{% url 'import_preview' batch.pk %}">#{{ batch.pk }}</a></td><td>{{ batch.display_name }}</td><td>{{ batch.created_at|date:'d/m/Y H:i' }}</td><td>{{ batch.total_rows }}</td><td>{{ batch.routes_created }}</td><td>{{ batch.operations_created }}</td><td>{{ batch.operations_ignored }}</td><td><span class="status-badge {{ batch.status|status_class }}">{{ batch.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="8"><div class="empty-state"><strong>Nenhuma importação encontrada.</strong><p>Importe a planilha de roteiros para alimentar o catálogo.</p></div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include 'core/includes/pagination.html' %}
+</section>
+{% endblock %}
