@@ -1,0 +1,46 @@
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+acessos-iniciais-*.txt
+
+# Bancos, dados operacionais e mídia
+*.sqlite3
+*.sqlite
+*.db
+data/
+media/
+backups/
+*.xlsx
+*.xls
+*.csv
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+*.bak
+*.old
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Django
+staticfiles/
+
+# Sistema operacional e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Manifestos gerados de baseline
+docs/BASELINE_MANIFEST.csv
+docs/RELEASE_MANIFEST.csv
+docs/baseline-20261021/
