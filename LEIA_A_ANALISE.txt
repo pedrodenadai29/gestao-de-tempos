@@ -1,0 +1,49 @@
+GESTÃO DE TEMPOS — VERSÃO 20261027.3 — SEM REFATORAÇÃO VISUAL
+
+Comece por INICIAR_AQUI.txt para atualizar e entrar em REAL ou TESTE.
+
+A versão contém:
+- Ambientes REAL (8000) e TESTE (8001) independentes.
+- Perfis pcicilini e victorio/C003, com filtro global e escrita autorizada.
+- Cobertura e revisões de 90 dias, priorizando materiais sem aferição.
+- Login direto e correção da restauração de rolagem no F5.
+- Entrada sem animação de espera e carga inicial do painel otimizada.
+- Troca de fábrica mantendo a aba e atualizando apenas o conteúdo.
+- Roteiros/operações filtrados por vínculo de fábrica; acessos reposicionados.
+- Cards de Cobertura e revisões filtram sem deslocar a página para o topo.
+
+A evolução 20261027.2 incorpora todas as correções anteriores e as melhorias 05/06/07,
+com exclusão, contadores, assistente de pesquisa e perfis geral/unidade.
+
+PROJECT_CONTEXT.md descreve o estado técnico atual.
+CHANGELOG.md registra a evolução e as correções associadas.
+ARCHITECTURE.md resume componentes e contratos.
+docs/VALIDACAO_20261026.md distingue verificações executadas e pendentes.
+docs/baseline-20261021 preserva a documentação anterior.
+
+Os bancos operacionais recebidos estão preservados. A primeira execução do BAT
+faz a migração com backup e prepara os acessos. Os registros de testes desta
+implementação não acompanham a entrega.
+
+Correção 04 incluída: filtro global múltiplo com busca e nova barra; análise
+usa somente esse recorte, sem alertas de cobertura fora da aba. Esta entrega inclui
+todas as correções anteriores. Consulte docs/CORRECAO_04_MULTIPLAS_FABRICAS.md.
+
+Melhoria 05 incorporada: fechamento das listas ao sair com mouse, exclusão auditável
+de aferições, contadores corrigidos, assistente local de pesquisa com fontes,
+perfis geral/unidade e ajustes de Administração. victorio consulta e modifica
+somente C003; pcicilini atua em todas. São 75 testes automatizados aprovados.
+Ver docs/MELHORIA_05_INTERFACE_ACESSOS.md e docs/ASSISTENTE_CONHECIMENTO.md.
+
+A base sem refatoração mantém botões padronizados, valores da validação à direita,
+limpeza exclusiva de pcicilini e uma única entrada de perfis na Administração.
+A melhoria 07 retira a observação de revisões e exclui o histórico confirmado da
+auditoria sem gerar cópia, download ou um novo registro de limpeza. Aferições e
+cadastros permanecem. 91 testes aprovados e bancos originais preservados.
+Ver docs/MELHORIA_07_HISTORICO_AUDITORIA.md.
+
+MELHORIA 08 INCORPORADA
+Acompanhar aferições ocupa a largura disponível do painel, como Configurar
+perfis de acesso. Sidebar com subtítulo Operacional. Importações usa Importar
+planilha na lista, prévia e breadcrumb, como em Roteiros.
+Sem alteração nas regras e nos dados. Veja docs/MELHORIA_08_ROTULOS_ADMINISTRACAO.md.
