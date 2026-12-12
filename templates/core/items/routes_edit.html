@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Roteiros associados · {{ item.code }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'item_list' %}">Itens</a><span>›</span><a href="{% url 'item_detail' item.pk %}">{{ item.code }}</a><span>›</span><span>Roteiros associados</span></nav>
+<header class="page-header"><div><span class="eyebrow">Referências para análise</span><h1>Editar roteiros associados</h1><p>Escolha um roteiro principal entre os já associados ou remova referências que não pertencem ao item {{ item.code }}.</p></div></header>
+
+<section class="panel form-panel associated-routes-editor">
+  <form method="post" class="stack-form">{% csrf_token %}
+    <div class="associated-routes-head"><span>Roteiro</span><span>Principal para análise</span><span>Remover vínculo</span></div>
+    <div class="associated-routes-list">
+      {% for link in links %}
+      <div class="associated-route-row">
+        <span><strong>{{ link.route.description }}</strong><small>SAP {{ link.route.sap_identifier }} · TOTVS {{ link.route.totvs_route }}</small></span>
+        <label class="choice-control"><input type="radio" name="primary_link_id" value="{{ link.pk }}" {% if link.is_primary %}checked{% endif %}><span>Usar como principal</span></label>
+        <label class="choice-control danger"><input type="checkbox" name="remove_link_ids" value="{{ link.pk }}"><span>Remover</span></label>
+      </div>
+      {% empty %}<div class="empty-state"><strong>Nenhum roteiro associado.</strong><p>Volte ao item e use a pesquisa de referências para criar o primeiro vínculo.</p></div>{% endfor %}
+    </div>
+    {% if links %}<div class="info-callout"><strong>Seleção deliberada</strong><p>O roteiro principal é um padrão sugerido para novas aferições. A escolha registrada em cada aferição continua preservada individualmente.</p></div>{% endif %}
+    <div class="form-actions"><a class="btn btn-secondary" href="{% url 'item_detail' item.pk %}">Cancelar</a>{% if links %}<button class="btn btn-primary" type="submit">Salvar associações</button>{% endif %}</div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% for node in nodes %}<div class="tree-node" style="--depth:{{ node.depth }}"><a href="{% url 'item_detail' node.item.pk %}">{{ node.item.code }} · {{ node.item.description }}</a><small>{{ node.item.get_item_type_display }}</small></div>{% if node.children %}{% include 'core/items/tree_node.html' with nodes=node.children %}{% endif %}{% endfor %}

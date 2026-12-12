@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'item_list' %}">Itens</a><span>›</span><span>{{ title }}</span></nav>
+<header class="page-header"><div><span class="eyebrow">Catálogo de fabricação</span><h1>{{ title }}</h1><p>Cadastre produto, conjunto ou peça e organize a hierarquia de fabricação sem exigir um item pai para produtos.</p></div></header>
+
+<section class="panel form-panel item-form-panel">
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="item-form-columns">
+      <section class="item-form-stage">
+        <div class="form-section-heading"><span>01</span><div><strong>Identificação do item</strong><small>Informações utilizadas nas pesquisas, aferições e relatórios.</small></div></div>
+        <div class="form-grid item-form-grid">
+          <div class="field-group"><label for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>{{ form.code }}{% for error in form.code.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+          <div class="field-group"><label for="{{ form.item_type.id_for_label }}">{{ form.item_type.label }}</label>{{ form.item_type }}{% for error in form.item_type.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+          <div class="field-group field-span-2"><label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>{{ form.description }}{% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+        </div>
+      </section>
+
+      <section class="item-form-stage">
+        <div class="form-section-heading"><span>02</span><div><strong>Estrutura de fabricação</strong><small>O vínculo hierárquico é opcional e pode ser ajustado posteriormente.</small></div></div>
+        <div class="form-grid item-form-grid">
+          <div class="field-group field-span-2">
+            <label for="{{ form.parent.id_for_label }}">Item pai <em>Opcional</em></label>
+            {{ form.parent }}
+            <span class="help-text">{{ form.parent.help_text }}</span>
+            {% for error in form.parent.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="field-group field-span-2"><label for="{{ form.factories.id_for_label }}">{{ form.factories.label }}</label>{{ form.factories }}<span class="help-text">{{ form.factories.help_text }}</span>{% for error in form.factories.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+          <div class="field-group field-span-2"><label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}{% for error in form.notes.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+          {% if form.active %}<div class="field-group field-span-2 item-active-control"><label class="checkbox-line">{{ form.active }} <span><strong>Item ativo</strong><small>Desmarque apenas para impedir novos usos sem apagar o histórico.</small></span></label>{% for error in form.active.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endif %}
+        </div>
+      </section>
+    </div>
+
+    {% if not item %}<div class="info-callout"><strong>Ativação automática</strong><p>Todo novo item é criado como ativo. A opção de inativar fica disponível somente em “Editar item”.</p></div>{% endif %}
+    <div class="form-actions"><a class="btn btn-secondary" href="{% if item %}{% url 'item_detail' item.pk %}{% else %}{% url 'item_list' %}{% endif %}">Cancelar</a><button class="btn btn-primary" type="submit">Salvar item</button></div>
+  </form>
+</section>
+{% endblock %}
