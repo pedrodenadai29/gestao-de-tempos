@@ -1,0 +1,123 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Análise & Decisão | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header analytics-heading">
+  <div>
+    <span class="eyebrow">Inteligência gerencial de processos</span>
+    <h1>Análise &amp; Decisão</h1>
+    <p>Consolide desvios entre os tempos de roteiro e as aferições reais, identifique gargalos e priorize revisões com evidência por fábrica.</p>
+  </div>
+  <div class="decision-badge" data-tooltip="Aferições concluídas e validadas com um roteiro de comparação preservado"><span>Base analisada</span><strong>{{ records_count }}</strong><small>comparações válidas</small></div>
+</header>
+
+
+
+<section class="kpi-grid analytics-kpis" aria-label="Indicadores de decisão">
+  <article class="kpi-card"><div class="kpi-icon">≈</div><span class="kpi-label">Desvio absoluto médio</span><strong class="kpi-value">{{ average_deviation|number_pt:1 }}%</strong><small>distância média da referência</small></article>
+  <article class="kpi-card danger"><div class="kpi-icon">!</div><span class="kpi-label">Casos críticos</span><strong class="kpi-value">{{ critical_count }}</strong><small>desvio absoluto superior a 20%</small></article>
+  <article class="kpi-card warning"><div class="kpi-icon">↻</div><span class="kpi-label">Itens para revisão</span><strong class="kpi-value">{{ review_items }}</strong><small>média de desvio acima de 20%</small></article>
+  <article class="kpi-card success"><div class="kpi-icon">▤</div><span class="kpi-label">Fábricas comparadas</span><strong class="kpi-value">{{ factories|length }}</strong><small>{% if selected_factories %}unidades selecionadas no recorte{% else %}unidades com dados comparáveis{% endif %}</small></article>
+</section>
+
+<section class="panel analytics-panel top-gap">
+  <div class="panel-heading analytics-panel-heading">
+    <div><span class="eyebrow">Heatmap multi-fábrica</span><h2>Desvio por material e unidade fabril</h2><p>A cor representa o desvio médio do tempo homem real em relação ao roteiro selecionado.</p></div>
+    <div class="heat-legend" aria-label="Legenda do mapa de calor"><span class="adequate">Até 5%</span><span class="attention">5%–10%</span><span class="divergent">10%–20%</span><span class="critical">Acima de 20%</span></div>
+  </div>
+  {% if heatmap_rows %}
+  <div class="heatmap-scroll-component" data-heatmap-scroll-sync>
+    <div class="heatmap-scroll-proxy" data-heatmap-scroll-proxy aria-label="Rolagem horizontal das fábricas"><div class="heatmap-scroll-proxy-track" data-heatmap-scroll-track></div></div>
+    <div class="heatmap-scroll-frame" data-heatmap-scroll-target tabindex="0" aria-label="Mapa de calor completo com rolagem vertical e horizontal, ordenado pelo maior desvio">
+      <table class="heatmap-table">
+      <thead><tr><th>Material / roteiro</th>{% for factory in factories %}<th title="{{ factory.code }} · {{ factory.name }}">{{ factory.code }}</th>{% endfor %}<th>Média |Δ|</th></tr></thead>
+      <tbody>
+        {% for row in heatmap_rows %}<tr>
+          <th><a href="{% url 'item_detail' row.item.pk %}">{{ row.item.code }}</a><small>{{ row.item.description }}<br>Roteiro {{ row.route.description }} · SAP {{ row.route.sap_identifier }} · TOTVS {{ row.route.totvs_route }}</small></th>
+          {% for cell in row.cells %}
+            {% if cell.empty %}
+              <td class="heatmap-cell empty" title="Sem aferição para este material, roteiro e fábrica">—</td>
+            {% else %}
+              <td class="heatmap-cell interactive {{ cell.classification|status_class }}">
+                <a class="heatmap-cell-link"
+                   href="{% url 'measurement_list' %}?item={{ row.item.pk }}&amp;factory={{ cell.factory.pk }}&amp;route={{ row.route.pk }}"
+                   title="Abrir {{ cell.count }} aferição(ões) de {{ row.item.code }} na fábrica {{ cell.factory.code }}">
+                  <strong>{{ cell.value|number_pt:1 }}%</strong>
+                  <small>{{ cell.count }} aferição(ões)</small>
+                </a>
+              </td>
+            {% endif %}
+          {% endfor %}
+          <td class="heatmap-average">{{ row.average_abs|number_pt:1 }}%</td>
+        </tr>{% endfor %}
+      </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}<div class="empty-state"><span class="empty-icon">▥</span><strong>Sem comparações suficientes.</strong><p>Associe um roteiro aos materiais e conclua aferições para alimentar o heatmap.</p></div>{% endif %}
+</section>
+
+<div class="analytics-grid top-gap">
+  <section class="panel analytics-panel scatter-panel">
+    <div class="panel-heading"><div><span class="eyebrow">Dispersão de tempos</span><h2>Roteiro × aferição real</h2><p>Cada ponto é uma cronoanálise. Pontos acima da diagonal indicam tempo real superior ao padrão.</p></div></div>
+    {% if scatter_points %}
+    <div class="scatter-chart" role="img" aria-label="Gráfico de dispersão entre tempo do roteiro e tempo aferido, em minutos por peça">
+      <svg viewBox="0 0 1000 430" preserveAspectRatio="xMidYMid meet">
+        {% for tick in scatter_ticks %}
+        <line class="scatter-grid" x1="{{ tick.x }}" y1="50" x2="{{ tick.x }}" y2="370"></line>
+        <line class="scatter-grid" x1="60" y1="{{ tick.y }}" x2="940" y2="{{ tick.y }}"></line>
+        <text class="scatter-tick" x="{{ tick.x }}" y="392">{{ tick.value }}</text>
+        <text class="scatter-tick y" x="48" y="{{ tick.y }}">{{ tick.value }}</text>
+        {% endfor %}
+        <line class="scatter-axis" x1="60" y1="370" x2="960" y2="370"></line>
+        <line class="scatter-axis" x1="60" y1="370" x2="60" y2="35"></line>
+        <line class="scatter-reference" x1="60" y1="370" x2="940" y2="50"></line>
+        <text class="scatter-axis-title" x="500" y="422">Tempo homem do roteiro (min/pç)</text>
+        <text class="scatter-y-label" x="16" y="210">Tempo real (min/pç)</text>
+        {% for point in scatter_points %}<a class="scatter-point-link" href="{% url 'measurement_detail' point.measurement.pk %}" tabindex="0"
+          data-item="{{ point.measurement.item.code }} · {{ point.measurement.item.description }}"
+          data-factory="{{ point.measurement.factory.code }} · {{ point.measurement.factory.name }}"
+          data-measurement="{{ point.measurement.number }}"
+          data-date="{{ point.measurement.measurement_date|date:'d/m/Y H:i:s' }}"
+          data-reference="{{ point.reference_seconds|minutes_per_piece }}"
+          data-observed="{{ point.observed_seconds|minutes_per_piece }}"
+          data-deviation="{{ point.deviation|percent }}"
+          data-classification="{{ point.classification|classification_label }}"><circle class="scatter-point {{ point.classification|status_class }}" cx="{{ point.x }}" cy="{{ point.y }}" r="7"></circle></a>{% endfor %}
+      </svg>
+      <div class="scatter-rich-tooltip" hidden></div>
+    </div>
+    <div class="scatter-caption"><span><i class="success"></i>Adequado</span><span><i class="warning"></i>Atenção</span><span><i class="danger"></i>Divergente/crítico</span><b>Escala máxima: {{ scatter_max_minutes|number_pt:0 }} min/pç</b></div>
+    <div class="scatter-manager-summary" aria-label="Leitura gerencial do gráfico">
+      <div class="tolerance-curve" aria-hidden="true"><span class="danger-zone">Revisar</span><span class="warning-zone">Observar</span><span class="success-zone">± 5%</span><span class="warning-zone">Observar</span><span class="danger-zone">Revisar</span></div>
+      <div class="scatter-guidance-grid">
+        <div><strong>Faixa estável</strong><span>Até 5%: manter monitoramento rotineiro.</span></div>
+        <div><strong>Sinal de processo</strong><span>Entre 5% e 20%: verificar método, lote e repetibilidade.</span></div>
+        <div><strong>Ação gerencial</strong><span>Acima de 20%: priorizar investigação antes de revisar o roteiro.</span></div>
+      </div>
+    </div>
+    {% else %}<div class="empty-state compact"><strong>Sem pontos comparáveis.</strong><p>É necessário haver roteiro selecionado e aferição concluída.</p></div>{% endif %}
+  </section>
+
+  <section class="panel decision-panel">
+    <div class="panel-heading"><div><span class="eyebrow">Suporte à decisão</span><h2>Revisões prioritárias</h2><p>Material, fábrica específica e desvio médio observado.</p></div></div>
+    <div class="priority-list priority-list-scroll" tabindex="0" aria-label="Lista rolável de revisões prioritárias">
+      {% for row in decision_rows %}
+      <a class="priority-item priority-item-detailed" href="{% url 'measurement_detail' row.latest_measurement.pk %}">
+        <span class="priority-rank">{{ forloop.counter|stringformat:'02d' }}</span>
+        <span class="priority-main"><strong>{{ row.item.code }} · {{ row.factory.code }}</strong><small>{{ row.item.description }}</small><em>{{ row.factory.name }} · {{ row.count }} aferição(ões)</em></span>
+        <span class="priority-metric"><small>desvio médio</small><b class="status-badge {{ row.classification|status_class }}">{{ row.average_signed|percent }}</b></span>
+      </a>
+      {% empty %}<div class="empty-inline">Nenhum item elegível para o ranking.</div>{% endfor %}
+    </div>
+    <div class="decision-guidance"><strong>Critério recomendado</strong><p>Priorize desvios críticos recorrentes. Investigue método, lote, equipamento, quantidade e condições locais antes de alterar o roteiro.</p></div>
+  </section>
+</div>
+
+<section class="panel table-panel top-gap">
+  <div class="panel-heading"><div><span class="eyebrow">Gargalos observados</span><h2>Maiores desvios individuais</h2></div><a href="{% url 'comparison' %}">Abrir análise detalhada →</a></div>
+  {% if bottlenecks %}
+  <div class="table-wrap analytics-bottleneck-table"><table class="data-table"><thead><tr><th>Material</th><th>Fábrica</th><th>Aferidor</th><th>Data e hora</th><th>Roteiro</th><th>Aferição real</th><th>Desvio</th><th>Prioridade</th></tr></thead><tbody>
+    {% for row in bottlenecks %}<tr><td><a class="table-primary" href="{% url 'measurement_detail' row.measurement.pk %}">{{ row.measurement.item.code }}</a><small>{{ row.measurement.number }}</small></td><td><strong>{{ row.measurement.factory.code }}</strong><small>{{ row.measurement.factory.name }}</small></td><td>{{ row.measurement.measurer_name }}</td><td>{{ row.measurement.measurement_date|date:'d/m/Y H:i:s' }}</td><td class="time-value">{{ row.reference_seconds|minutes_per_piece }}</td><td class="time-value">{{ row.observed_seconds|minutes_per_piece }}</td><td>{{ row.deviation|percent }}</td><td><span class="status-badge {{ row.classification|status_class }}">{{ row.classification|classification_label }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state compact"><strong>Sem gargalos calculáveis.</strong></div>{% endif %}
+</section>
+{% endblock %}

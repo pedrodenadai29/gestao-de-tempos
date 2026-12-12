@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Administração | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><span class="eyebrow">Configurações essenciais</span><h1>Administração da Gestão de Tempos</h1><p>Um painel simplificado para manter acessos, fábricas, itens, importações e rastreabilidade sem expor estruturas técnicas desnecessárias.</p></div>
+  <a class="btn btn-secondary" href="/admin/">Administração técnica avançada</a>
+</header>
+
+{% if default_password_active %}
+<div class="security-warning">
+  <span aria-hidden="true">!</span>
+  <div><strong>A senha padrão ainda está ativa.</strong><p>O acesso principal é pcicilini, com a senha preservada do administrador anterior. Altere a senha antes de disponibilizar o sistema na rede corporativa.</p></div>
+  <a class="btn btn-light" href="/admin/password_change/">Alterar senha agora</a>
+</div>
+{% endif %}
+
+<section class="admin-stat-grid">
+  <article><span>Organizações</span><strong>{{ organization_count }}</strong><small>estruturas ativas</small></article>
+  <article><span>Fábricas</span><strong>{{ factory_count }}</strong><small>unidades ativas</small></article>
+  <article><span>Itens</span><strong>{{ item_count }}</strong><small>produtos, conjuntos e peças</small></article>
+  <article><span>Roteiros</span><strong>{{ route_count }}</strong><small>referências ativas</small></article>
+  <article><span>Usuários</span><strong>{{ user_count }}</strong><small>acessos ativos</small></article>
+</section>
+
+<div class="administration-grid top-gap">
+  <section class="panel admin-menu">
+    <div class="panel-heading"><div><span class="eyebrow">Manutenção diária</span><h2>Cadastros e governança</h2></div></div>
+    <div class="admin-action-list">
+      <a href="{% url 'factory_list' %}"><span class="admin-action-icon">▤</span><div><strong>Fábricas</strong><p>Mantenha os códigos, nomes e a organização das unidades.</p></div><i>→</i></a>
+      <a href="{% url 'item_list' %}"><span class="admin-action-icon">▦</span><div><strong>Produtos, conjuntos e peças</strong><p>Organize os itens que recebem aferições e seus roteiros associados.</p></div><i>→</i></a>
+      <a href="{% url 'import_list' %}"><span class="admin-action-icon">⇧</span><div><strong>Importações</strong><p>Consulte validações, inclusões e registros ignorados.</p></div><i>→</i>{% if pending_imports %}<b>{{ pending_imports }}</b>{% endif %}</a>
+      <a href="{% url 'measurement_list' %}?status=CONCLUDED"><span class="admin-action-icon">✓</span><div><strong>Validações pendentes</strong><p>Revise aferições concluídas e registre o parecer técnico.</p></div><i>→</i>{% if pending_validations %}<b>{{ pending_validations }}</b>{% endif %}</a>
+      <a href="{% url 'audit_list' %}"><span class="admin-action-icon">⌁</span><div><strong>Auditoria</strong><p>Consulte o histórico das ações relevantes do sistema.</p></div><i>→</i></a>
+    </div>
+    <div class="admin-governance-grid" aria-label="Controles complementares de governança">
+      <div><span>Controle de acessos</span><strong>{{ user_count }}</strong><small>usuários ativos e permissões</small></div>
+      <div><span>Logs do sistema</span><strong>{{ audit_log_count }}</strong><small>{% if latest_audit %}último evento em {{ latest_audit.created_at|date:'d/m/Y H:i' }}{% else %}aguardando eventos auditáveis{% endif %}</small></div>
+      <div><span>Backup da base</span><strong>Rotina externa</strong><small>recomendado antes de atualizações</small></div>
+      <div><span>Configurações globais</span><strong>Avançadas</strong><small>parâmetros técnicos protegidos</small></div>
+    </div>
+  </section>
+
+  <div class="stack-panels">
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Acessos</span><h2>Usuários e permissões</h2></div></div>
+      <div class="admin-guide">
+        <div><span>1</span><p><strong>Configure o login do funcionário</strong> Abra o perfil de acesso para definir a senha e a unidade.</p></div>
+        <div><span>2</span><p><strong>Administrador da unidade</strong> Consulta, cadastra, altera, exclui e valida somente os dados da unidade escolhida.</p></div>
+        <div><span>3</span><p><strong>Administrador geral</strong> Atua em todas as fábricas e configura os demais usuários.</p></div>
+      </div>
+      <div class="panel-footer admin-access-actions"><a class="btn btn-access" href="{% url 'access_list' %}">Configurar perfis de acesso</a></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Atividade operacional</span><h2>Movimento do sistema</h2></div></div>
+      <dl class="detail-list">
+        <div><dt>Aferições neste mês</dt><dd>{{ measurements_this_month }}</dd></div>
+        <div><dt>Validações neste mês</dt><dd>{{ validations_this_month }}</dd></div>
+        <div><dt>Associações item / roteiro</dt><dd>{{ route_association_count }}</dd></div>
+        <div><dt>Pareceres pendentes</dt><dd>{{ pending_validations }}</dd></div>
+      </dl>
+      <div class="panel-footer admin-access-actions"><a class="btn btn-access" href="{% url 'measurement_list' %}">Acompanhar aferições</a></div>
+    </section>
+  </div>
+</div>
+
+<section class="panel admin-workflow top-gap">
+  <div class="panel-heading"><div><span class="eyebrow">Fluxo recomendado</span><h2>Como manter o sistema consistente</h2></div></div>
+  <div class="workflow-steps">
+    <div><span>01</span><strong>Atualize os roteiros</strong><p>Envie o Excel; novos dados entram e os já existentes são ignorados.</p></div>
+    <div><span>02</span><strong>Mantenha os itens</strong><p>Associe referências e defina o roteiro principal de cada material.</p></div>
+    <div><span>03</span><strong>Registre o campo</strong><p>Capture todas as etapas do processo observado.</p></div>
+    <div><span>04</span><strong>Analise e valide</strong><p>Revise o roteiro preservado, avalie o desvio e registre o parecer.</p></div>
+  </div>
+</section>
+{% endblock %}

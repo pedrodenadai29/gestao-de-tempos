@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Auditoria | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header"><div><span class="eyebrow">Rastreabilidade</span><h1>Auditoria do sistema</h1><p>Registro cronológico de cadastros, aferições, conclusões, validações técnicas e demais ações relevantes.</p></div>{% if can_clear_audit %}<a class="btn btn-danger-outline" href="{% url 'audit_clear' %}">Limpar auditoria</a>{% endif %}</header>
+<form class="filter-bar" method="get" data-live-filter>
+  <div class="filter-search"><span aria-hidden="true">⌕</span><input name="q" value="{{ q }}" data-live-search placeholder="Entidade, registro, usuário ou detalhe..." autocomplete="off" aria-label="Pesquisar auditoria"></div>
+  <select class="form-select compact" name="action" aria-label="Tipo de ação"><option value="">Todas as ações</option>{% for value,label in action_choices %}<option value="{{ value }}" {% if action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <a class="btn btn-ghost btn-clear" href="{% url 'audit_list' %}">Limpar Filtros</a>
+</form>
+<section class="panel table-panel">
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Entidade</th><th>Registro</th><th>Detalhe</th><th>Motivo</th></tr></thead>
+    <tbody>
+      {% for log in page_obj %}
+      <tr><td>{{ log.created_at|date:'d/m/Y H:i:s' }}</td><td>{{ log.user.username }}</td><td><span class="audit-action">{{ log.get_action_display }}</span></td><td>{{ log.entity|entity_label }}</td><td>{{ log.entity_id }}</td><td>{{ log.detail|default:'—' }}</td><td>{{ log.reason|default:'—'|truncatechars:80 }}</td></tr>
+      {% empty %}<tr><td colspan="7"><div class="empty-state">Nenhum registro de auditoria encontrado.</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include 'core/includes/pagination.html' %}
+</section>
+{% endblock %}

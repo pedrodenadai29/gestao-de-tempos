@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Limpar auditoria | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{% url 'audit_list' %}">Auditoria</a><span>›</span><span>Limpar auditoria</span></nav>
+<header class="page-header"><div><span class="eyebrow">Ação exclusiva de pcicilini</span><h1>Limpar auditoria do sistema</h1><p>Confira o alcance da limpeza antes de confirmar.</p></div></header>
+<section class="panel form-panel access-form-panel">
+<div class="info-callout"><strong>{{ records_count }} registro(s) de auditoria no sistema.</strong><p>A exclusão é definitiva e abrange o histórico de todas as fábricas, independentemente dos filtros. Aferições, etapas, pareceres e cadastros são preservados.</p><p>Serão removidos os registros existentes ao abrir esta confirmação. Atividades posteriores permanecem no histórico.</p></div>
+{% if records_count %}<form method="post" class="stack-form top-gap">{% csrf_token %}
+{{ form.scope_token }}{% for error in form.scope_token.errors %}<div class="form-alert danger">{{ error }}</div>{% endfor %}
+{% if form.non_field_errors %}<div class="form-alert danger">{{ form.non_field_errors }}</div>{% endif %}
+<div class="field-group"><label for="{{ form.confirmation.id_for_label }}">{{ form.confirmation.label }}</label>{{ form.confirmation }}{% for error in form.confirmation.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+<div class="form-actions"><a class="btn btn-secondary" href="{% url 'audit_list' %}">Cancelar</a><button class="btn btn-danger" type="submit">Confirmar limpeza da auditoria</button></div>
+</form>{% else %}<div class="form-actions"><a class="btn btn-secondary" href="{% url 'audit_list' %}">Voltar à auditoria</a></div>{% endif %}
+</section>
+{% endblock %}

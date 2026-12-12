@@ -1,0 +1,8 @@
+<aside class="system-assistant" id="systemAssistant" hidden role="dialog" aria-modal="false" aria-labelledby="assistantTitle" data-assistant-url="{% url 'system_assistant' %}">
+  <header class="assistant-heading"><div><span class="eyebrow">Pesquisa e orientação</span><h2 id="assistantTitle">Assistente de Tempos</h2></div><button type="button" class="icon-button" data-assistant-close aria-label="Fechar assistente">×</button></header>
+  <p class="assistant-scope" data-assistant-scope>Consulta nas fábricas selecionadas no topo.</p>
+  <div class="assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+  <div class="assistant-suggestions"><button type="button" data-assistant-question="Como cadastrar uma nova aferição?">Nova aferição</button><button type="button" data-assistant-question="Como excluir uma aferição?">Excluir aferição</button><button type="button" data-assistant-question="Como funciona a cobertura e revisão?">Cobertura e revisões</button></div>
+  <form class="assistant-form" data-assistant-form><label class="sr-only" for="assistantQuery">Pergunta ou código para pesquisar</label><textarea id="assistantQuery" name="q" rows="2" minlength="2" maxlength="300" required placeholder="Pergunte ou informe um código..." autocomplete="off"></textarea><button class="btn btn-primary" type="submit" aria-label="Pesquisar no sistema">Enviar</button></form>
+  <footer class="assistant-footer"><span>Orientações e dados do sistema, com links de origem.</span><button type="button" data-assistant-clear>Limpar conversa</button></footer>
+</aside>

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Analisar Tempos | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><span class="eyebrow">Validação orientada ao item</span><h1>Analisar tempos aferidos</h1><p>Escolha primeiro o produto, conjunto ou peça. Depois selecione o roteiro que deseja confrontar com as aferições disponíveis.</p></div>
+</header>
+
+<form class="panel analysis-filters" method="get" data-live-filter data-auto-submit-on-select>
+  <div class="field-group grow">
+    <label>Produto / conjunto / peça</label>
+    <div class="autocomplete-wrap">
+      <input class="form-control" data-item-autocomplete="1" value="{% if item %}{{ item.code }} · {{ item.description }} ({{ item.get_item_type_display }}){% endif %}" placeholder="Pesquisar código ou descrição..." autocomplete="off" aria-label="Item para comparar">
+      <input type="hidden" name="item" value="{% if item %}{{ item.pk }}{% endif %}">
+      <div class="autocomplete-results is-hidden"></div>
+    </div>
+  </div>
+  <div class="field-group grow">
+    <label for="comparisonRoute">Roteiro para validar</label>
+    <select class="form-select" name="route" id="comparisonRoute" {% if not item %}disabled{% endif %}>
+      {% if item %}
+        {% if route_links %}{% for link in route_links %}<option value="{{ link.route_id }}" {% if route.pk == link.route_id %}selected{% endif %}>{{ link.route.description }} · SAP {{ link.route.sap_identifier }} · TOTVS {{ link.route.totvs_route }}{% if link.is_primary %} · principal{% endif %}</option>{% endfor %}
+        {% else %}<option value="">Nenhum roteiro associado ao item</option>{% endif %}
+      {% else %}<option value="">Selecione o item primeiro</option>{% endif %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <a class="btn btn-ghost btn-clear" href="{% url 'comparison' %}">Limpar Filtros</a>
+  </div>
+</form>
+
+{% if item and comparison %}
+<div class="compare-hero top-gap">
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">{{ item.get_item_type_display }}</span><h2>{{ item.code }} · {{ item.description }}</h2></div>{% if route %}<span class="status-badge info">Roteiro {{ route.description }}</span>{% endif %}</div>
+    <div class="preview-banner">
+      <div class="preview-stat"><span>Fábricas aferidas</span><strong>{{ comparison.rows|length }}</strong></div>
+      <div class="preview-stat"><span class="median-label">Mediana aferida <i data-tooltip="Utilizamos a Mediana para evitar distorções estatísticas causadas por pontos fora da curva (outliers) extremos nas medições.">?</i></span><strong>{{ comparison.recommended_seconds|minutes_per_piece }}</strong><small>Tempo homem por peça</small></div>
+      <div class="preview-stat"><span>Tempo homem do roteiro</span><strong>{% if comparison.route_totals %}{{ comparison.route_totals.labor_seconds|minutes_per_piece }}{% else %}—{% endif %}</strong></div>
+      <div class="preview-stat"><span>Amplitude relativa</span><strong>{{ comparison.variation_span_percent|percent }}</strong><small>Maior − menor vs. mediana</small></div>
+    </div>
+  </section>
+  <aside class="diagnosis-card {{ comparison.diagnosis.level }}"><span class="eyebrow">Leitura assistida</span><h3>{{ comparison.diagnosis.title }}</h3><p>{{ comparison.diagnosis.text }}</p></aside>
+</div>
+
+{% if route %}
+<div class="analysis-principle top-gap">
+  <span>01</span><p><strong>Aferições preservadas</strong> Os registros continuam pertencendo somente ao item.</p>
+  <i aria-hidden="true">→</i>
+  <span>02</span><p><strong>Roteiro selecionado</strong> {{ route.description }} · SAP {{ route.sap_identifier }} · TOTVS {{ route.totvs_route }}.</p>
+  <i aria-hidden="true">→</i>
+  <span>03</span><p><strong>Decisão técnica</strong> O desvio indica se o roteiro merece investigação.</p>
+</div>
+{% endif %}
+
+<section class="panel top-gap">
+  <div class="panel-heading"><div><span class="eyebrow">Distanciamento visual</span><h2>{% if route %}Roteiro × aferição por fábrica{% else %}Aferições por fábrica{% endif %}</h2></div><span class="chart-legend"><i class="legend-route"></i> Roteiro <i class="legend-observed"></i> Aferido</span></div>
+  <div class="dumbbell-list">
+    {% for row in comparison.rows %}
+    <div class="dumbbell-row">
+      <div class="dumbbell-label"><strong>{{ row.factory.code }} · {{ row.factory.name }}</strong><small>{{ row.measurement.measurement_date|date:'d/m/Y' }} · {{ row.measurement.number }}</small></div>
+      <div class="dumbbell-track">
+        <div class="dumbbell-axis"></div>
+        <span class="dumbbell-center" aria-hidden="true"></span>
+        {% if row.route_seconds %}<div class="dumbbell-line" style="left:{{ row.line_left_css }}%;width:{{ row.line_width_css }}%"></div><span class="dumbbell-dot route" style="left:{{ row.route_position_css }}%" title="Tempo do roteiro"></span>{% endif %}
+        <span class="dumbbell-dot observed" style="left:{{ row.observed_position_css }}%" title="Tempo aferido"></span>
+      </div>
+      <div class="dumbbell-values">Roteiro <strong>{{ row.route_seconds|minutes_per_piece }}</strong><br>Aferido <strong>{{ row.observed_seconds|minutes_per_piece }}</strong></div>
+      <span class="heat-cell {{ row.route_classification|status_class }}">{{ row.route_deviation|percent }}</span>
+    </div>
+    {% empty %}<div class="empty-state"><strong>Nenhuma aferição concluída.</strong><p>Conclua ao menos uma aferição deste item para iniciar a análise.</p></div>{% endfor %}
+  </div>
+</section>
+
+<section class="panel table-panel top-gap">
+  <div class="panel-heading"><div><span class="eyebrow">Auditoria comparativa</span><h2>Detalhamento por fábrica</h2></div></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Fábrica</th><th>Aferição</th><th>Tempo homem aferido</th><th>Tempo homem do roteiro</th><th>Desvio do roteiro</th><th>Desvio vs. mediana</th><th>Classificação</th></tr></thead>
+    <tbody>
+      {% for row in comparison.rows %}
+      <tr>
+        <td>{{ row.factory.name }}</td>
+        <td><a href="{% url 'measurement_detail' row.measurement.pk %}{% if route %}?route={{ route.pk }}{% endif %}">{{ row.measurement.number }}</a></td>
+        <td class="time-value">{{ row.observed_seconds|minutes_per_piece }}</td>
+        <td class="time-value">{{ row.route_seconds|minutes_per_piece }}</td>
+        <td>{{ row.route_deviation|percent }}</td>
+        <td>{{ row.median_deviation|percent }}</td>
+        <td><span class="status-badge {{ row.route_classification|status_class }}">{{ row.route_classification|classification_label }}</span></td>
+      </tr>
+      {% empty %}<tr><td colspan="7"><div class="empty-state compact">Sem dados comparáveis.</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<div class="info-callout"><strong>Como interpretar:</strong> a mediana organiza a comparação entre fábricas, mas não se transforma automaticamente em tempo padrão. Qualquer ajuste no roteiro exige validação técnica antes de alimentar o ERP.</div>
+{% else %}
+<div class="empty-state standalone top-gap"><span class="empty-icon">≍</span><strong>Selecione um item para começar.</strong><p>A Gestão de Tempos localizará as aferições e os roteiros associados.</p></div>
+{% endif %}
+{% endblock %}
