@@ -1,54 +1,58 @@
 # Gestão de Tempos
 
-**Classificação:** sistema interno · **Visibilidade:** pública · **Versão de referência:** 20261027.3 · **Branch principal:** `main`
+**Visibilidade:** pública · **Branch principal:** `main` · **Dados operacionais:** não incluídos
 
 ## Visão geral
 
-Sistema Django para gestão de aferições de tempos industriais, roteiros e operações, com controle por fábrica, análise de desvios, cobertura e revisões periódicas. Mantém ambientes REAL e TESTE independentes.
+Aplicação Django para gestão de estudos de tempos industriais, roteiros, operações, aferições, análise de desvios e ciclos de revisão. Esta publicação é uma versão de portfólio, com código-fonte e documentação técnica genérica.
 
 ## Funcionalidades
 
-- Cadastro de fábricas, materiais, roteiros e operações.
+- Cadastro de fábricas de demonstração, materiais, roteiros e operações.
 - Aferições de tempos, etapas, microetapas, evidências e validação técnica.
-- Cobertura e revisões com ciclo configurável (referência atual: 90 dias).
-- Comparação e análise de desvios.
-- Administração de acessos com perfil geral ou restrito à unidade.
-- Assistente local de consulta e auditoria das alterações.
+- Cobertura e revisões periódicas configuráveis.
+- Comparação de tempos e análise de desvios.
+- Perfis de acesso geral e restrito à unidade.
+- Assistente local de consulta e auditoria de alterações.
 
-## Tecnologias e arquitetura
+## Tecnologias
 
-Python 3.12+, Django, SQLite, HTML, CSS e JavaScript. A autorização por fábrica é aplicada no servidor. Os ambientes REAL e TESTE usam bancos, sessões, cookies e portas separados.
+Python 3.12+, Django, SQLite, HTML, CSS e JavaScript. A autorização por unidade é aplicada no servidor.
 
-## Requisitos e execução
+## Execução local
 
-Instale Python compatível com `requirements.txt`. Copie `.env.example` para `.env` e defina uma `DJANGO_SECRET_KEY` exclusiva.
+1. Crie e ative um ambiente virtual Python.
+2. Instale as dependências:
 
-- REAL: execute `iniciar-gestao-tempos-real.bat`; endereço local `http://127.0.0.1:8000`.
-- TESTE: execute `iniciar-gestao-tempos-teste.bat`; endereço local `http://127.0.0.1:8001`.
+```bash
+pip install -r requirements.txt
+```
 
-Os inicializadores preparam o banco correspondente. Preserve bancos operacionais existentes e não substitua dados REAL por dados demonstrativos.
+3. Copie `.env.example` para `.env` e configure uma `DJANGO_SECRET_KEY` exclusiva.
+4. Execute:
 
-## Testes e validação
+```bash
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+```
 
-A documentação da versão 20261027.3 registra 91 testes Django aprovados, `manage.py check`, compilação de 32 templates e verificações HTTP em bases isoladas. A homologação visual em navegador corporativo/Windows e a homologação PostgreSQL não constam como concluídas nessa entrega. Esses resultados são registros da entrega original, não uma nova execução nesta publicação.
+Acesse `http://127.0.0.1:8000`. Para criar uma massa de demonstração no ambiente de teste, use o comando `seed_demo_data` somente após configurar um usuário local de demonstração.
 
-Para executar localmente:
+## Testes
 
 ```bash
 python manage.py check
 python manage.py test
 ```
 
-## Dados, segurança e privacidade
+## Segurança e privacidade
 
-Bancos SQLite, planilhas SAP, arquivos de mídia, logs, backups, credenciais e arquivos de acesso inicial permanecem fora do Git. O `.env.example` contém somente parâmetros de referência; nunca publique `.env`. O banco REAL deve ser preservado no ambiente operacional correspondente; o TESTE deve permanecer isolado.
+O repositório público não contém bancos operacionais, planilhas de produção, arquivos de mídia, logs, backups, credenciais ou dados pessoais. Utilize somente dados sintéticos. Nunca publique `.env`, bancos SQLite ou arquivos de acesso inicial. A autorização do servidor deve ser mantida; não exponha o servidor de desenvolvimento à rede.
 
-## Estrutura principal
+## Estrutura
 
-- `core/`: modelos, regras, views, serviços, permissões, análises e testes.
+- `core/`: modelos, regras de negócio, views, serviços, permissões e testes.
 - `gestao_tempos/`: configuração Django.
 - `templates/` e `static/`: interface.
-- `docs/`: evidências e decisões técnicas.
-- `PROJECT_CONTEXT.md`, `ARCHITECTURE.md` e `CHANGELOG.md`: documentação canônica.
-
-Consulte também `INICIAR_AQUI.txt` para o procedimento operacional no Windows.
+- `docs/ARQUIVOS.md`: inventário técnico.
+- `PROJECT_CONTEXT.md`, `ARCHITECTURE.md` e `CHANGELOG.md`: documentação pública resumida.

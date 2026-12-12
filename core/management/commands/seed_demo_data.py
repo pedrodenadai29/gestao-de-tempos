@@ -24,7 +24,7 @@ from core.models import (
 
 
 DEMO_FACTORY_FALLBACK = [
-    ('C003', 'RIO PRETO I'),
+    ('DEMO-01', 'Unidade de demonstração 01'),
     ('DEMO-02', 'Unidade Industrial 02'),
     ('DEMO-03', 'Unidade Industrial 03'),
     ('DEMO-04', 'Unidade Industrial 04'),
@@ -37,11 +37,11 @@ DEMO_FACTORY_FALLBACK = [
 ]
 
 MEASURERS = [
-    'Ana Martins',
-    'Carlos Oliveira',
-    'Fernanda Souza',
-    'João Ribeiro',
-    'Mariana Costa',
+    'Operador de exemplo 01',
+    'Operador de exemplo 02',
+    'Operador de exemplo 03',
+    'Operador de exemplo 04',
+    'Operador de exemplo 05',
 ]
 
 DEMO_OPERATION_BLUEPRINTS = [
@@ -89,7 +89,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--materials', type=int, default=50)
         parser.add_argument('--measurements-per-item', type=int, default=10)
-        parser.add_argument('--user', default='pcicilini')
+        parser.add_argument('--user', default='demo-admin')
 
     @transaction.atomic
     def handle(self, *args, **options):

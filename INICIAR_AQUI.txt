@@ -1,129 +1,29 @@
-GESTÃO DE TEMPOS — VERSÃO 20261027.3 — SEM REFATORAÇÃO VISUAL
+GESTÃO DE TEMPOS — GUIA DE EXECUÇÃO LOCAL
 
-1. Extraia o ZIP inteiro em uma pasta própria.
-2. Antes do primeiro uso desta atualização, encerre as janelas do CMD da versão
-   anterior e guarde uma cópia da pasta antiga. Se houve novos dados desde a
-   última entrega, preserve os bancos dessa pasta e a pasta media na atualização,
-   mantendo cada banco no ambiente correspondente. Não os substitua pelos bancos
-   originais incluídos no ZIP.
-3. Execute o ambiente desejado:
+Esta distribuição pública é destinada a avaliação técnica e demonstração. Não contém bancos operacionais nem contas corporativas.
 
-   iniciar-gestao-tempos-real.bat
-   REAL: http://127.0.0.1:8000
-   Banco: gestao_tempos_real.sqlite3
-   Preserva os dados operacionais existentes e não gera dados de demonstração.
+REQUISITOS
+- Python 3.12 ou superior.
+- Dependências listadas em requirements.txt.
 
-   iniciar-gestao-tempos-teste.bat
-   TESTE: http://127.0.0.1:8001
-   Banco: gestao_tempos_teste.sqlite3
-   Disponibiliza os dados de demonstração, separados do ambiente REAL.
+PREPARAÇÃO
+1. Extraia o repositório em uma pasta local.
+2. Crie e ative um ambiente virtual.
+3. Execute: pip install -r requirements.txt
+4. Copie .env.example para .env.
+5. Defina uma DJANGO_SECRET_KEY exclusiva e variáveis de ambiente para os usuários locais de demonstração.
 
-Os ambientes podem permanecer abertos ao mesmo tempo. A identificação do ambiente
-permanece no login; o seletor de fábrica não exibe o selo REAL/TESTE nem Aplicar.
-Sessões, cookies, filtros e rascunhos são separados.
-O inicializador verifica a versão e o ambiente do servidor antes de abrir uma
-janela já existente. Se a porta estiver ocupada por outra versão, ele informa
-como encerrar a versão anterior, sem abrir a outra base.
+INICIALIZAÇÃO
+Execute:
+  python manage.py migrate
+  python manage.py runserver 127.0.0.1:8000
 
-ATUALIZAÇÃO AUTOMÁTICA
-O inicializador preserva um backup do banco quando há migração pendente,
-aplica a migração e prepara os perfis. O backup fica em backups/real ou backups/test.
-Nenhum material ou aferição de demonstração é copiado para o banco REAL.
-A base REAL recebida já contém os roteiros e fábricas importados; eles são mantidos.
+Acesse http://127.0.0.1:8000.
 
-ACESSOS
-pcicilini: substitui o login admin, preservando sua senha e seu histórico.
-Permite consultar e modificar todas as fábricas.
+DADOS DE DEMONSTRAÇÃO
+A massa de demonstração é sintética. Execute seed_demo_data somente em uma base local descartável e após criar o usuário de demonstração correspondente. Nunca execute comandos de seed em uma base operacional.
 
-victorio: origem C003 — RIO PRETO I. Consulta e modifica somente a C003,
-incluindo cadastro, edição, exclusão e validação de aferições dessa unidade. A primeira execução
-cria uma senha aleatória, registrada localmente no arquivo:
-  acessos-iniciais-real.txt (ambiente REAL)
-  acessos-iniciais-test.txt (ambiente TESTE)
-Esse arquivo surge ao executar o BAT e não vem preenchido no ZIP.
-
-Para configurar login, senha, perfil e unidade do funcionário, entre como pcicilini
-e abra Administração > Configurar perfis de acesso. Administrador da unidade
-consulta e modifica somente a unidade selecionada; administrador geral atua em todas.
-Não repasse a senha do acesso global a usuários com acesso restrito.
-
-FILTRO GLOBAL
-Use a barra no alto do sistema para Todas, uma fábrica ou um conjunto. A busca
-localiza códigos e nomes. As caixas combinam unidades; Todas restaura a consulta
-global. O mesmo filtro vale para listas, detalhes, análises,
-buscas, aferições, auditoria e revisões conforme o perfil autorizado.
-A seleção atualiza os dados da aba aberta automaticamente, sem botão Aplicar
-e sem recarregar o documento. Um detalhe de outra fábrica retorna à lista
-do mesmo módulo. Filtros compatíveis permanecem.
-Dados compartilhados do catálogo e referências de roteiro exigem edição global
-quando afetam mais de uma fábrica. Um roteiro sem fábrica atribuída aparece
-somente em Todas as fábricas. Para incluí-lo nos totais de uma unidade, associe
-a fábrica em Administração técnica avançada > Roteiros. As colunas M e N da
-planilha cadastram fábricas, mas não definem o vínculo de cada roteiro.
-
-COBERTURA E REVISÕES
-Consulte os avisos nesta aba; não há alerta de cobertura nas demais telas.
-Cadastre as fábricas em que cada material será aferido no cadastro do item.
-A fila Cobertura e revisões prioriza:
-  1. Materiais sem aferição concluída naquela fábrica.
-  2. Revisões vencidas, começando pelas mais antigas.
-  3. Revisões que vencem nos próximos 14 dias.
-O ciclo padrão é de 90 dias, contado da última aferição não rascunho por
-material/fábrica. Mudanças de método, máquina ou ferramental justificam aferição
-antecipada. Uma nova aferição concluída reinicia o prazo; rascunho não reinicia.
-
-OUTROS AJUSTES
-O login agora abre o painel diretamente, sem tela intermediária.
-Os quatro cards de Cobertura e revisões filtram os dados mantendo a posição
-da página, inclusive quando o resultado estiver vazio.
-Ao atualizar por F5, a página é posicionada no topo.
-A edição preserva a precisão dos tempos, embora os indicadores sigam o padrão
-visual de minutos inteiros. A contagem de subitens também foi corrigida.
-
-REQUISITOS E DIAGNÓSTICO
-Python 3.12 ou superior no Windows. Se o ambiente Python incluído não for
-compatível com a instalação local, siga a mensagem do inicializador para
-recriá-lo. Dependências estão em requirements.txt.
-O index.html é um template Django e depende do servidor.
-Consulte PROJECT_CONTEXT.md e docs/VALIDACAO_20261026.md para documentação
-e para distinguir as verificações executadas dos testes ainda pendentes.
-
-MELHORIAS 05 ACUMULADAS
-As listas fecham ao sair com o mouse, sem desfazer escolhas. Os botões Tema e
-Tela cheia trocaram de posição. O ícone de conversa abre o Assistente de Tempos,
-com orientações, pesquisa de códigos e links de origem no recorte autorizado.
-A pesquisa atual é local, sem integração com modelo de IA externo.
-
-Para excluir, abra a aferição > Excluir aferição, informe o motivo e confirme.
-A exclusão sai dos totais e preserva o histórico auditável, inclusive se validada.
-O menu Aferições agora conta todos os status. Cobertura e revisões conta as
-combinações de material/fábrica sem aferição concluída ou com revisão vencida.
-
-A migração 0005 prepara os novos perfis e a exclusão lógica. Na instalação em uso,
-o BAT aplica a migração antes do bootstrap; mantenha seus bancos e media como
-orientado no começo deste arquivo. Consulte docs/MELHORIA_05_INTERFACE_ACESSOS.md.
-
-MELHORIA 06 INCORPORADA
-Botões de materiais e aferições usam o mesmo layout. Valores do parecer técnico
-ficam à direita. O bloco Acessos da Administração tem uma única entrada para
-Configurar perfis de acesso; crie logins dentro da lista de perfis.
-
-MELHORIA 07 INCORPORADA
-Retirada a observação “Como o aviso funciona” da aba Cobertura e revisões.
-A fila, os prazos, os filtros e a prioridade dos materiais permanecem iguais.
-
-LIMPAR AUDITORIA (SOMENTE PCICILINI)
-Em Auditoria > Limpar auditoria, confira o alcance global e digite LIMPAR
-AUDITORIA. A confirmação vale por 15 minutos e inclui os registros existentes
-na prévia. A exclusão é definitiva: não cria cópia ou registro da própria limpeza.
-A lista fica vazia quando todos os registros confirmados são removidos; atividades
-posteriores ficam preservadas. Aferições, etapas, pareceres e cadastros permanecem.
-Outros usuários, inclusive outros perfis globais, não podem limpar o histórico.
-O campo de motivo e a antiga função de baixar cópia foram retirados.
-Veja docs/MELHORIA_07_HISTORICO_AUDITORIA.md.
-
-MELHORIA 08 INCORPORADA
-Acompanhar aferições ocupa a largura disponível do painel, como Configurar
-perfis de acesso. Sidebar com subtítulo Operacional. Importações usa Importar
-planilha na lista, prévia e breadcrumb, como em Roteiros.
-Sem alteração nas regras e nos dados. Veja docs/MELHORIA_08_ROTULOS_ADMINISTRACAO.md.
+SEGURANÇA
+- Não copie bancos, arquivos .env, credenciais ou mídias corporativas para o repositório.
+- Mantenha o servidor de desenvolvimento limitado a 127.0.0.1.
+- Não reutilize contas, nomes, códigos de unidade ou dados de produção em ambientes públicos.

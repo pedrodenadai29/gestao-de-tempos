@@ -24,11 +24,11 @@ class FactoryAccessTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.org = Organization.objects.create(code='EMPRESA', name='Organização')
-        cls.a = Factory.objects.create(organization=cls.org, code='C003', name='RIO PRETO I')
+        cls.a = Factory.objects.create(organization=cls.org, code='DEMO-01', name='Unidade de demonstração 01')
         cls.b = Factory.objects.create(organization=cls.org, code='C004', name='OUTRA UNIDADE')
         User = get_user_model()
-        cls.owner = User.objects.create_user('pcicilini', is_staff=True, is_superuser=True)
-        cls.reader = User.objects.create_user('victorio')
+        cls.owner = User.objects.create_user('demo-admin', is_staff=True, is_superuser=True)
+        cls.reader = User.objects.create_user('demo-user')
         cls.local = User.objects.create_user('local')
         UserFactoryAccess.objects.create(user=cls.owner, can_view_all=True, can_edit_all=True, can_validate=True)
         UserFactoryAccess.objects.create(user=cls.reader, factory=cls.a, can_view_all=True, can_validate=True)
@@ -249,7 +249,7 @@ class FactoryAccessTests(TestCase):
 
     def test_admin_cannot_lock_out_own_account(self):
         self.login(self.owner)
-        response=self.client.post(reverse('access_edit',args=[self.owner.pk]),{'username':'pcicilini','factory':self.a.pk})
+        response=self.client.post(reverse('access_edit',args=[self.owner.pk]),{'username':'demo-admin','factory':self.a.pk})
         self.assertEqual(response.status_code,200)
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.is_active)
@@ -258,7 +258,7 @@ class FactoryAccessTests(TestCase):
         self.owner.set_password(secrets.token_urlsafe(18))
         password=secrets.token_urlsafe(18)
         self.owner.set_password(password);self.owner.save()
-        response=self.client.post(reverse('login'),{'username':'pcicilini','password':password,'next':'/itens/'})
+        response=self.client.post(reverse('login'),{'username':'demo-admin','password':password,'next':'/itens/'})
         self.assertEqual(response.status_code,302)
         self.assertEqual(response.url,'/itens/')
         legacy=self.client.get(reverse('login_transition'))

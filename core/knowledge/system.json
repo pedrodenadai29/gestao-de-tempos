@@ -221,8 +221,8 @@
     {
       "id": "permissions",
       "title": "Configurar perfil e unidade do usuário",
-      "terms": "permissao perfil acesso login usuario funcionario origem administrador victorio pcicilini",
-      "text": "Em Administração, abra Configurar perfis de acesso. Administrador geral consulta e modifica todas as fábricas. Administrador da unidade consulta, adiciona, edita, exclui e valida somente na unidade do funcionário. A unidade é obrigatória nesse perfil. pcicilini atua em todas; victorio fica em C003 — RIO PRETO I.",
+      "terms": "permissao perfil acesso login usuario funcionario origem administrador demo-user demo-admin",
+      "text": "Em Administração, abra Configurar perfis de acesso. Administrador geral consulta e modifica todas as fábricas. Administrador da unidade consulta, adiciona, edita, exclui e valida somente na unidade do funcionário. A unidade é obrigatória nesse perfil. demo-admin atua em todas; demo-user fica em DEMO-01 — Unidade de demonstração 01.",
       "page": "access_list",
       "query": {},
       "global_only": true
@@ -230,7 +230,7 @@
     {
       "id": "local-rights",
       "title": "Meus acessos e unidade autorizada",
-      "terms": "minha permissao perfil acesso login usuario unidade administrador restrito victorio",
+      "terms": "minha permissao perfil acesso login usuario unidade administrador restrito demo-user",
       "text": "O administrador da unidade consulta e modifica somente os dados da unidade atribuída pelo administrador geral. O filtro e os links diretos também respeitam essa restrição. Se precisar mudar sua unidade ou seu perfil, solicite ao responsável pelos acessos. Cadastros compartilhados entre fábricas exigem o administrador geral.",
       "page": "factory_list",
       "query": {},
@@ -293,8 +293,8 @@
     {
       "id": "clear-audit",
       "title": "Limpar histórico de auditoria",
-      "terms": "limpar auditoria excluir historico registros logs administrador gerente pcicilini",
-      "text": "Somente pcicilini com acesso administrativo completo pode usar Limpar auditoria. Abra Auditoria, clique em Limpar auditoria e digite LIMPAR AUDITORIA para confirmar. A exclusão é definitiva e abrange o histórico de todas as fábricas existente ao abrir a confirmação, mesmo com filtros ativos. Não gera cópia, download nem registro da própria limpeza. Aferições, etapas, pareceres e cadastros são preservados. Atividades posteriores continuam no histórico. A confirmação vale por 15 minutos. O chat não realiza a limpeza.",
+      "terms": "limpar auditoria excluir historico registros logs administrador gerente demo-admin",
+      "text": "Somente demo-admin com acesso administrativo completo pode usar Limpar auditoria. Abra Auditoria, clique em Limpar auditoria e digite LIMPAR AUDITORIA para confirmar. A exclusão é definitiva e abrange o histórico de todas as fábricas existente ao abrir a confirmação, mesmo com filtros ativos. Não gera cópia, download nem registro da própria limpeza. Aferições, etapas, pareceres e cadastros são preservados. Atividades posteriores continuam no histórico. A confirmação vale por 15 minutos. O chat não realiza a limpeza.",
       "page": "audit_clear",
       "query": {},
       "global_only": true,
