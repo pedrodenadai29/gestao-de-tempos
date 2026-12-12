@@ -1,0 +1,73 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}{{ route.description }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'route_list' %}">Roteiros</a><span>›</span><span>{{ route.description }}</span></nav>
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Detalhamento do roteiro</span>
+    <h1>{{ route.description }}</h1>
+    <div class="route-identity">
+      <span class="code-chip">SAP <strong>{{ route.sap_identifier }}</strong></span>
+      <span class="code-chip">TOTVS <strong>{{ route.totvs_route }}</strong></span>
+      <span class="code-chip">{{ operations|length }} operações</span>
+      {% if not route.has_sap %}<span class="status-badge warning">Registro histórico</span>{% endif %}
+    </div>
+  </div>
+  <div class="header-actions"><a class="btn btn-primary" href="{% url 'comparison' %}">Analisar aferições →</a></div>
+</header>
+
+<section class="detail-kpis panel">
+  <div><span>Tempo preparação</span><strong>{{ totals.preparation_seconds|minutes_per_piece }}</strong><small>Somatório das operações</small></div>
+  <div><span>Tempo homem</span><strong>{{ totals.labor_seconds|minutes_per_piece }}</strong><small>Referência principal da análise</small></div>
+  <div><span>Tempo máquina</span><strong>{{ totals.machine_seconds|minutes_per_piece }}</strong><small>Somatório das operações</small></div>
+  <div><span>Itens associados</span><strong>{{ item_links|length }}</strong><small>Materiais aptos à comparação</small></div>
+</section>
+
+<div class="info-callout"><strong>Leitura correta:</strong> preparação, tempo homem e tempo máquina permanecem separados. O setup não é amortizado automaticamente sem uma base oficial de lote.</div>
+
+<section class="panel top-gap">
+  <div class="panel-heading"><div><span class="eyebrow">Composição do processo</span><h2>Operações do roteiro</h2></div></div>
+  <div class="operation-stack">
+    <div class="operation-row header"><span>OP</span><span>Descrição</span><span>GM</span><span class="operation-bar-cell">Peso no tempo homem</span><span>Preparação</span><span>Tempo homem</span><span>Tempo máquina</span></div>
+    {% for op in operations %}
+    <div class="operation-row">
+      <strong>{{ op.operation_code }}</strong>
+      <div class="operation-description"><strong>{{ op.description }}</strong><small>{{ op.labor_share|number_pt:1 }}% do tempo homem</small></div>
+      <span>{{ op.machine_group|default:'—' }}</span>
+      <div class="operation-bar-cell"><div class="mini-track"><i style="width:{{ op.bar_width_css }}%"></i></div></div>
+      <span class="time-value">{{ op.preparation_seconds|duration }}</span>
+      <span class="time-value">{{ op.labor_seconds|duration }}</span>
+      <span class="time-value">{{ op.machine_seconds|duration }}</span>
+    </div>
+    {% empty %}<div class="empty-state">Nenhuma operação ativa.</div>{% endfor %}
+  </div>
+</section>
+
+<div class="content-grid-2 top-gap">
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Aplicação do roteiro</span><h2>Materiais associados</h2></div></div>
+    <div class="attention-list">
+      {% for link in item_links %}
+      <a class="attention-item" href="{% url 'item_detail' link.item.pk %}">
+        <span class="attention-icon info">▦</span>
+        <span><strong>{{ link.item.code }} · {{ link.item.description }}</strong><small>{{ link.item.get_item_type_display }} · disponível para aferição e análise</small></span>
+        {% if link.is_primary %}<span class="status-badge success">Principal</span>{% else %}<span class="status-badge neutral">Associado</span>{% endif %}
+      </a>
+      {% empty %}<div class="empty-state compact"><strong>Nenhum material associado.</strong><p>Vincule este roteiro a um produto, conjunto ou peça no catálogo.</p></div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Itens associados</span><h2>Aferições disponíveis</h2></div></div>
+    <div class="attention-list">
+      {% for measurement in measurements %}
+      <a class="attention-item" href="{% url 'measurement_detail' measurement.pk %}?route={{ route.pk }}">
+        <span class="attention-icon info">◷</span>
+        <span><strong>{{ measurement.item.code }} · {{ measurement.factory.name }}</strong><small>{{ measurement.number }} · {{ measurement.measurement_date|date:'d/m/Y' }}</small></span>
+        <span class="status-badge {{ measurement.status|status_class }}">{{ measurement.get_status_display }}</span>
+      </a>
+      {% empty %}<div class="empty-state compact"><strong>Nenhuma aferição disponível.</strong><p>Associe este roteiro a um produto, conjunto ou peça para habilitar a análise.</p></div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

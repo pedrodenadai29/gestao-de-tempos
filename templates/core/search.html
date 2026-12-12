@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Pesquisa | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header"><div><span class="eyebrow">Pesquisa global</span><h1>{% if q %}Resultados para “{{ q }}”{% else %}Pesquisar na Gestão de Tempos{% endif %}</h1><p>Roteiros, itens do catálogo e aferições em um único índice.</p></div></header>
+<form class="filter-bar" action="{% url 'global_search' %}" method="get" data-live-filter data-min-length="2">
+  <div class="filter-search"><span aria-hidden="true">⌕</span><input name="q" value="{{ q }}" data-live-search placeholder="Digite ao menos dois caracteres..." autocomplete="off" aria-label="Pesquisa global"></div>
+  <a class="btn btn-ghost btn-clear" href="{% url 'global_search' %}">Limpar Filtros</a>
+</form>
+<div class="search-results-grid">
+  <section class="panel"><div class="panel-heading"><h2>Roteiros</h2><span>{{ routes|length }}</span></div><div class="result-list">{% for route in routes %}<a href="{% url 'route_detail' route.pk %}"><strong>{{ route.description }}</strong><span>SAP {{ route.sap_identifier }} · TOTVS {{ route.totvs_route }}</span></a>{% empty %}<div class="empty-state compact">Nenhum roteiro encontrado.</div>{% endfor %}</div></section>
+  <section class="panel"><div class="panel-heading"><h2>Produtos / Conjuntos / Peças</h2><span>{{ items|length }}</span></div><div class="result-list">{% for item in items %}<a href="{% url 'item_detail' item.pk %}"><strong>{{ item.code }} · {{ item.description }}</strong><span>{{ item.get_item_type_display }}</span></a>{% empty %}<div class="empty-state compact">Nenhum item encontrado.</div>{% endfor %}</div></section>
+  <section class="panel"><div class="panel-heading"><h2>Aferições</h2><span>{{ measurements|length }}</span></div><div class="result-list">{% for measurement in measurements %}<a href="{% url 'measurement_detail' measurement.pk %}"><strong>{{ measurement.number }} · {{ measurement.item.code }}</strong><span>{{ measurement.measurement_date|date:'d/m/Y' }} · {{ measurement.factory.name }}</span></a>{% empty %}<div class="empty-state compact">Nenhuma aferição encontrada.</div>{% endfor %}</div></section>
+</div>
+{% endblock %}

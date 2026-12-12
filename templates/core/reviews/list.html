@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Cobertura e revisões | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header"><div><span class="eyebrow">Continuidade da cronoanálise</span><h1>Cobertura e revisões</h1><p>Primeiro, os materiais ainda sem aferição concluída. Depois, as revisões por material e fábrica, em ciclos de {{ review_days }} dias.</p></div><span class="instruction-badge">Aviso antecipado: {{ review_notice_days }} dias</span></header>
+<div class="review-metrics">
+  <a href="{% url 'measurement_reviews' %}?status=never" class="panel review-metric initial" data-filter-link><span>Prioridade 1</span><strong>{{ review_summary.never }}</strong><b>Sem aferição</b><small>Ampliar a cobertura primeiro</small></a>
+  <a href="{% url 'measurement_reviews' %}?status=overdue" class="panel review-metric overdue" data-filter-link><span>Prioridade 2</span><strong>{{ review_summary.overdue }}</strong><b>Revisões vencidas</b><small>Mais antigas primeiro</small></a>
+  <a href="{% url 'measurement_reviews' %}?status=soon" class="panel review-metric soon" data-filter-link><span>Planejamento</span><strong>{{ review_summary.soon }}</strong><b>Próximas revisões</b><small>Vencimento em até {{ review_notice_days }} dias</small></a>
+  <a href="{% url 'measurement_reviews' %}?status=current" class="panel review-metric current" data-filter-link><span>Referência vigente</span><strong>{{ review_summary.current }}</strong><b>Em dia</b><small>Última aferição dentro do ciclo</small></a>
+</div>
+<form class="filter-bar top-gap" method="get" data-live-filter>
+  <div class="filter-search"><span>⌕</span><input name="q" value="{{ q }}" placeholder="Pesquisar material, descrição ou fábrica..." data-live-search aria-label="Pesquisar cobertura"></div>
+  <select name="status" class="form-select" aria-label="Situação da revisão">
+    <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pendências e próximas revisões</option>
+    <option value="never" {% if status == 'never' %}selected{% endif %}>Sem aferição concluída</option>
+    <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Revisões vencidas</option>
+    <option value="soon" {% if status == 'soon' %}selected{% endif %}>Revisões próximas</option>
+    <option value="current" {% if status == 'current' %}selected{% endif %}>Em dia</option>
+    <option value="all" {% if status == 'all' %}selected{% endif %}>Todas as situações</option>
+  </select><a class="btn btn-clear" href="{% url 'measurement_reviews' %}">Limpar filtros</a>
+</form>
+<section class="panel table-panel top-gap"><div class="panel-heading"><div><span class="eyebrow">Fila de trabalho</span><h2>{{ page_obj.paginator.count }} combinações de material e fábrica</h2></div></div><div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Material</th><th>Fábrica</th><th>Última aferição</th><th>Próxima revisão</th><th>Situação</th><th>Ação</th></tr></thead>
+  <tbody>{% for row in page_obj %}<tr>
+    <td><a href="{% url 'item_detail' row.catalogitem_id %}"><strong>{{ row.catalogitem.code }}</strong><small class="table-description">{{ row.catalogitem.description }}</small></a></td>
+    <td><strong>{{ row.factory.code }}</strong><small class="table-description">{{ row.factory.name }}</small></td>
+    <td>{% if row.last_measurement_id %}<a href="{% url 'measurement_detail' row.last_measurement_id %}">{{ row.last_measured_at|date:'d/m/Y' }}</a>{% if row.last_measurement_status != 'VALIDATED' %}<small class="table-description">Aguardando validação</small>{% endif %}{% else %}Ainda não concluída{% endif %}</td>
+    <td>{% if row.next_review %}{{ row.next_review|date:'d/m/Y' }}{% if row.days_overdue %}<small class="table-description">{{ row.days_overdue }} dia(s) de atraso</small>{% endif %}{% else %}<strong class="text-warning">Prioridade inicial</strong>{% endif %}</td>
+    <td><span class="status-badge {{ row.review_class }}">{{ row.review_label }}</span></td>
+    <td>{% if row.can_register %}<a class="btn btn-secondary btn-sm" href="{% url 'measurement_create' %}?item={{ row.catalogitem_id }}&factory={{ row.factory_id }}">{% if row.last_measurement_id %}Nova aferição{% else %}Aferir material{% endif %}</a>{% else %}<span class="readonly-label">Somente consulta</span>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6"><div class="empty-state"><strong>Nenhum item neste recorte.</strong><p>Cadastre os materiais e suas fábricas para acompanhar a cobertura. Os itens sem aferição concluída terão prioridade automática.</p></div></td></tr>{% endfor %}</tbody>
+</table></div>{% include 'core/includes/pagination.html' %}</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Aferições | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><span class="eyebrow">Evidência de campo</span><h1>Aferições de tempos</h1><p>Histórico das medições reais vinculadas a produtos, conjuntos ou peças — nunca diretamente a um roteiro.</p></div>
+  {% if can_write_active_scope %}<a class="btn btn-primary" href="{% url 'measurement_create' %}">＋ Nova aferição</a>{% endif %}
+</header>
+
+<form class="filter-bar" method="get" data-live-filter>
+  {% if item_id %}<input type="hidden" name="item" value="{{ item_id }}">{% endif %}
+  {% if route_id %}<input type="hidden" name="route" value="{{ route_id }}">{% endif %}
+  <div class="filter-search"><span aria-hidden="true">⌕</span><input name="q" value="{{ q }}" data-live-search placeholder="Número, código ou descrição do item..." autocomplete="off" aria-label="Pesquisar aferições"></div>
+  <select class="form-select compact" name="factory" aria-label="Filtrar por fábrica" data-searchable-select>
+    <option value="">Todas as fábricas</option>
+    {% for factory in factories %}<option value="{{ factory.pk }}" {% if factory_id == factory.pk|stringformat:'s' %}selected{% endif %}>{{ factory.code }} · {{ factory.name }}</option>{% endfor %}
+  </select>
+  <select class="form-select compact" name="status" aria-label="Filtrar por status" data-searchable-select>
+    <option value="">Todos os status</option>
+    {% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <a class="btn btn-ghost btn-clear" href="{% url 'measurement_list' %}">Limpar Filtros</a>
+</form>
+
+{% if heatmap_filter_active %}
+<aside class="heatmap-detail-context" aria-label="Recorte aberto pelo mapa de calor">
+  <span class="heatmap-detail-icon" aria-hidden="true">▦</span>
+  <div>
+    <span class="eyebrow">Detalhamento do heatmap</span>
+    <strong>
+      {% if heatmap_item %}{{ heatmap_item.code }} · {{ heatmap_item.description }}{% endif %}
+      {% if heatmap_factory %}<i>na</i> {{ heatmap_factory.code }} · {{ heatmap_factory.name }}{% endif %}
+    </strong>
+    {% if heatmap_route %}<small>Roteiro {{ heatmap_route.description }} · SAP {{ heatmap_route.sap_identifier }} · TOTVS {{ heatmap_route.totvs_route }}</small>{% endif %}
+  </div>
+  <a class="btn btn-ghost btn-clear" href="{% url 'measurement_list' %}">Remover recorte</a>
+</aside>
+{% endif %}
+
+<section class="panel table-panel">
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Data e hora</th><th>Aferição</th><th>Produto / conjunto / peça</th><th>Fábrica</th><th>Quantidade</th><th>Status</th><th>Aferidor</th></tr></thead>
+    <tbody>
+      {% for measurement in page_obj %}
+      <tr>
+        <td>{{ measurement.measurement_date|date:'d/m/Y H:i:s' }}</td>
+        <td><a class="table-primary" href="{% url 'measurement_detail' measurement.pk %}">{{ measurement.number }}</a></td>
+        <td><a href="{% url 'item_detail' measurement.item_id %}">{{ measurement.item.code }}</a><small>{{ measurement.item.description }}</small></td>
+        <td>{{ measurement.factory.code }} · {{ measurement.factory.name }}</td>
+        <td>{{ measurement.total_quantity|number_pt:2 }}</td>
+        <td><span class="status-badge {{ measurement.status|status_class }}">{{ measurement.get_status_display }}</span></td>
+        <td>{{ measurement.measurer_name }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7"><div class="empty-state"><strong>Nenhuma aferição encontrada.</strong><p>Registre um processo real para iniciar a análise.</p></div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include 'core/includes/pagination.html' %}
+</section>
+{% endblock %}

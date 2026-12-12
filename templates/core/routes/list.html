@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Roteiros | Gestão de Tempos{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Fonte oficial de referência</span>
+    <h1>Roteiros</h1>
+    <p>Consulte os tempos de fabricação importados e visualize a composição completa por operação.</p>
+  </div>
+  <div class="header-actions">
+    {% if access_policy.can_edit_all %}<a class="btn btn-primary" href="{% url 'import_create' %}">⇧ Importar planilha</a>{% endif %}
+  </div>
+</header>
+
+<form class="filter-bar" method="get" data-live-filter>
+  <div class="filter-search"><span aria-hidden="true">⌕</span><input name="q" value="{{ q }}" data-live-search placeholder="Grupo, numerador, descrição, operação ou GM..." autocomplete="off" aria-label="Pesquisar roteiros"></div>
+  <select class="form-select compact" name="source" aria-label="Origem do registro">
+    <option value="">Todos os registros</option>
+    <option value="sap" {% if source == 'sap' %}selected{% endif %}>Com identificação SAP</option>
+    <option value="legacy" {% if source == 'legacy' %}selected{% endif %}>Históricos sem identificação SAP</option>
+  </select>
+  <a class="btn btn-ghost btn-clear" href="{% url 'route_list' %}">Limpar Filtros</a>
+</form>
+
+<section class="panel table-panel">
+  <div class="table-meta"><span>{{ page_obj.paginator.count }} roteiros encontrados</span><span>Selecione um registro para consultar operações e tempos.</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Descrição do roteiro</th><th>Grupo SAP</th><th>Numerador SAP</th><th>Roteiro TOTVS</th><th>Operações</th></tr></thead>
+      <tbody>
+        {% for route in page_obj %}
+        <tr>
+          <td><a class="table-primary" href="{% url 'route_detail' route.pk %}">{{ route.description }}</a>{% if not route.has_sap %}<small>Registro histórico sem identificação SAP</small>{% endif %}</td>
+          <td><strong>{{ route.sap_group }}</strong></td>
+          <td>{{ route.sap_counter }}</td>
+          <td><strong>{{ route.totvs_route }}</strong></td>
+          <td>{{ route.operation_count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><strong>Nenhum roteiro encontrado.</strong><p>Revise os filtros ou importe a planilha de roteiros.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'core/includes/pagination.html' %}
+</section>
+{% endblock %}

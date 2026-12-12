@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Excluir {{ measurement.number }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{% url 'measurement_list' %}">Aferições</a><span>›</span><a href="{% url 'measurement_detail' measurement.pk %}">{{ measurement.number }}</a><span>›</span><span>Excluir</span></nav>
+<header class="page-header"><div><span class="eyebrow">Exclusão de aferição</span><h1>Excluir {{ measurement.number }}?</h1><p>{{ measurement.item.code }} · {{ measurement.item.description }} — {{ measurement.factory.code }} · {{ measurement.factory.name }}</p></div></header>
+<section class="panel form-panel access-form-panel">
+<div class="info-callout"><strong>A aferição sairá das consultas e dos indicadores.</strong><p>A cobertura será recalculada a partir das demais aferições válidas do material nesta fábrica. Etapas, pareceres e motivo da exclusão permanecem preservados para auditoria.</p></div>
+<form method="post" class="stack-form top-gap">{% csrf_token %}
+{% for field in form %}<div class="field-group">{% if field.field.widget.input_type == 'checkbox' %}<label class="checkbox-line">{{ field }} <span>{{ field.label }}</span></label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+<div class="form-actions"><a class="btn btn-secondary" href="{% url 'measurement_detail' measurement.pk %}">Cancelar</a><button type="submit" class="btn btn-danger">Confirmar exclusão</button></div>
+</form></section>
+{% endblock %}

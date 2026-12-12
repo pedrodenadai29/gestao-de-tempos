@@ -1,0 +1,168 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}{{ measurement.number }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'measurement_list' %}">Aferições</a><span>›</span><span>{{ measurement.number }}</span></nav>
+<header class="page-header record-header">
+  <div>
+    <span class="eyebrow">Aferição de campo</span>
+    <h1>{{ measurement.item.code }} <span class="title-muted">· {{ measurement.item.description }}</span></h1>
+    <div class="header-meta"><span>{{ measurement.number }}</span><span>{{ measurement.factory.code }} · {{ measurement.factory.name }}</span><span>{{ measurement.measurement_date|date:'d/m/Y H:i:s' }}</span><span>Aferidor: {{ measurement.measurer_name }}</span><span>Registrado por: {{ measurement.created_by.username }}</span><span class="status-badge {{ measurement.status|status_class }}">{{ measurement.get_status_display }}</span></div>
+  </div>
+  <div class="header-actions record-actions" aria-label="Ações do registro">
+    {% if can_edit_measurement and measurement.status != 'VALIDATED' %}<a class="btn btn-secondary" href="{% url 'measurement_edit' measurement.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 20l4-1 12-12a2 2 0 0 0-4-4L4 15Z"/></svg><span>Editar</span></a>{% endif %}
+    {% if can_edit_measurement %}<a class="btn btn-danger-outline" href="{% url 'measurement_delete' measurement.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><span>Excluir aferição</span></a>{% endif %}
+    {% if can_edit_measurement and measurement.status == 'DRAFT' %}<form method="post" action="{% url 'measurement_conclude' measurement.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Concluir aferição</span></button></form>{% endif %}
+  </div>
+</header>
+<div class="measurement-review-date"><span>↻ Próxima revisão desta aferição</span><strong>{% if measurement.status == 'DRAFT' %}Rascunho não renova o prazo{% else %}{{ next_review_date|date:'d/m/Y' }}{% endif %}</strong><small>Ciclo de {{ review_days }} dias; a fila usa a aferição concluída mais recente do material nesta fábrica.</small></div>
+{% if not can_edit_measurement %}<div class="readonly-callout">Você está consultando outra fábrica. Seu perfil permite alterações somente na fábrica de origem.</div>{% endif %}
+
+<div class="domain-callout">
+  <span class="domain-callout-icon">◎</span>
+  <div><strong>Roteiro de comparação preservado</strong><p>A evidência pertence ao item e à fábrica. A referência escolhida no cadastro permanece gravada; a Engenharia pode pré-visualizar outra e efetivar a alteração somente ao validar.</p></div>
+</div>
+
+<form class="analysis-selector panel" method="get" data-live-filter>
+  <div>
+    <label for="analysisRoute">Roteiro para comparação</label>
+    <p>A seleção abaixo pré-visualiza outra referência. Ao validar, a opção ativa passa a ser preservada no histórico.</p>
+  </div>
+  <select class="form-select" id="analysisRoute" name="route" data-searchable-select>
+    <option value="">Selecione um roteiro associado</option>
+    {% for link in route_links %}<option value="{{ link.route_id }}" {% if analysis_route.pk == link.route_id %}selected{% endif %}>{{ link.route.description }} · SAP {{ link.route.sap_identifier }} · TOTVS {{ link.route.totvs_route }}{% if link.is_primary %} · principal{% endif %}</option>{% endfor %}
+  </select>
+  <a class="btn btn-ghost btn-clear" href="{% url 'measurement_detail' measurement.pk %}">Restaurar escolha gravada</a>
+</form>
+
+<section class="detail-kpis panel top-gap">
+  <div><span>Tempo decorrido</span><strong>{{ metrics.elapsed_per_unit_seconds|minutes_per_piece }}</strong><small>tempo de processo por peça</small></div>
+  <div><span>Tempo homem</span><strong>{{ metrics.labor_per_unit_seconds|minutes_per_piece }}</strong><small>tempo ponderado por pessoas</small></div>
+  <div><span>Tempo homem do roteiro</span><strong>{% if metrics.route %}{{ metrics.route.labor_seconds|minutes_per_piece }}{% else %}—{% endif %}</strong><small>{% if analysis_route %}{{ analysis_route.description }} · SAP {{ analysis_route.sap_identifier }} · TOTVS {{ analysis_route.totvs_route }}{% else %}Nenhum roteiro selecionado{% endif %}</small></div>
+  <div><span>Desvio do roteiro</span><strong class="{% if metrics.deviation_percent > 0 %}negative{% elif metrics.deviation_percent != None %}positive{% endif %}">{{ metrics.deviation_percent|percent }}</strong><small>Comparação técnica</small></div>
+</section>
+
+{% if analysis_route %}
+<div class="info-callout"><strong>{% if analysis_route.pk == measurement.comparison_route_id %}Escolha gravada:{% else %}Pré-visualização de alteração:{% endif %}</strong> o tempo aferido está sendo comparado ao roteiro <a href="{% url 'route_detail' analysis_route.pk %}">{{ analysis_route.description }} · SAP {{ analysis_route.sap_identifier }} · TOTVS {{ analysis_route.totvs_route }}</a>. {% if analysis_route.pk != measurement.comparison_route_id %}A mudança será efetivada somente se a Engenharia concluir a validação com esta opção.{% endif %}</div>
+{% endif %}
+
+<section class="panel table-panel top-gap">
+  <div class="panel-heading"><div><span class="eyebrow">Evidência observada</span><h2>Etapas da fabricação</h2></div></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Seq.</th><th>Operação</th><th>Etapa</th><th>Descrição padrão</th><th>Descrição na fábrica</th><th>Qtd.</th><th>Pessoas</th><th>Tempo medido</th><th>Tempo homem</th><th>Observações</th></tr></thead>
+    <tbody>
+      {% for step in measurement.steps.all %}
+      <tr>
+        <td><strong>{{ step.sequence }}</strong></td>
+        <td><strong>{{ step.operation_code|default:'—' }}</strong></td>
+        <td><strong>{{ step.process_stage }}</strong></td>
+        <td>{{ step.standard_description }}</td>
+        <td>{{ step.factory_description|default:'—' }}</td>
+        <td>{{ step.quantity|number_pt:2 }}</td>
+        <td>{{ step.people_count|number_pt:1 }}</td>
+        <td class="time-value">{{ step.elapsed_seconds|minutes_per_piece }}</td>
+        <td class="time-value">{{ step.labor_per_unit_seconds|minutes_per_piece }}</td>
+        <td>{{ step.notes|default:'—' }}</td>
+      </tr>
+      {% if step.substeps.all %}
+      <tr class="substep-detail-row"><td colspan="10">
+        <div class="measurement-substeps-detail">
+          <strong>Microetapas da operação {{ step.operation_code|default:step.sequence }}</strong>
+          <ul>{% for substep in step.substeps.all %}<li><b>{{ substep.sequence|stringformat:'02d' }}</b> · {{ substep.description }} — <span class="time-value">{{ substep.elapsed_seconds|duration }}</span>{% if substep.notes %} · {{ substep.notes }}{% endif %}</li>{% endfor %}</ul>
+        </div>
+      </td></tr>
+      {% endif %}
+      {% empty %}<tr><td colspan="10"><div class="empty-state compact">Nenhuma etapa registrada.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+{% if analysis_route %}
+<section class="panel table-panel top-gap">
+  <div class="panel-heading">
+    <div><span class="eyebrow">Referência selecionada</span><h2>Operações do roteiro</h2></div>
+    <a href="{% url 'route_detail' analysis_route.pk %}">Abrir roteiro completo →</a>
+  </div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>OP</th><th>Descrição</th><th>GM</th><th>Preparação</th><th>Tempo homem</th><th>Tempo máquina</th></tr></thead>
+    <tbody>
+      {% for operation in route_operations %}
+      <tr><td><strong>{{ operation.operation_code }}</strong></td><td>{{ operation.description }}</td><td>{{ operation.machine_group|default:'—' }}</td><td class="time-value">{{ operation.preparation_seconds|duration }}</td><td class="time-value">{{ operation.labor_seconds|duration }}</td><td class="time-value">{{ operation.machine_seconds|duration }}</td></tr>
+      {% empty %}<tr><td colspan="6"><div class="empty-state compact">O roteiro selecionado não possui operações ativas.</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<div class="content-grid-2 measurement-decision-layout top-gap">
+  <section class="panel engineering-validation-panel">
+    <div class="panel-heading validation-panel-heading"><div><span class="eyebrow">Parecer técnico e rastreável</span><h2>Validação da Engenharia</h2><p>Confronte evidência de campo, referência vigente e condições do processo antes de registrar a decisão.</p></div><span class="validation-shield" aria-hidden="true">✓</span></div>
+    {% if validation %}
+    <div class="decision-summary">
+      <div class="decision-status"><span class="status-badge {{ validation.result|status_class }}">{{ validation.get_result_display }}</span><strong>{{ validation.diagnosis }}</strong></div>
+      <dl class="detail-list validation-facts">
+        <div><dt>Roteiro analisado</dt><dd>{% if validation.analyzed_route %}{{ validation.analyzed_route.description }} · SAP {{ validation.analyzed_route.sap_identifier }} · TOTVS {{ validation.analyzed_route.totvs_route }}{% else %}Sem roteiro{% endif %}</dd></div>
+        <div><dt>Tempo técnico proposto</dt><dd>{{ validation.reference_seconds|minutes_per_piece }}</dd></div>
+        <div><dt>Desvio registrado</dt><dd><span class="detail-separator" aria-hidden="true">Δ</span>{{ validation.deviation_percent|percent }}</dd></div>
+        <div><dt>Validado por</dt><dd>{{ validation.validated_by.username }}</dd></div>
+        <div><dt>Data da validação</dt><dd><span class="detail-separator" aria-hidden="true">◷</span>{{ validation.validated_at|date:'d/m/Y H:i' }}</dd></div>
+        <div class="validation-metadata"><dt>Status da auditoria</dt><dd><span class="status-badge success">Rastreável</span></dd></div>
+        <div class="validation-metadata"><dt>Assinatura digital</dt><dd>{{ validation.validated_by.get_full_name|default:validation.validated_by.username }} · usuário {{ validation.validated_by.username }}</dd></div>
+        <div class="validation-metadata"><dt>Revisões do roteiro</dt><dd>{{ route_revision_count }} versão(ões) preservada(s)</dd></div>
+        <div class="validation-metadata"><dt>Carimbo do sistema</dt><dd><code>GT-VLD-{{ validation.pk|stringformat:'06d' }}</code><small>{{ validation.validated_at|date:'d/m/Y H:i:s' }}</small></dd></div>
+      </dl>
+      {% if validation.technical_notes %}<div class="note-box"><strong>Parecer técnico</strong><p>{{ validation.technical_notes }}</p></div>{% endif %}
+    </div>
+    {% elif measurement.status != 'DRAFT' %}
+      {% if can_validate_measurement %}
+        {% if analysis_route %}
+        <form method="post" action="{% url 'measurement_validate' measurement.pk %}" class="stack-form validation-form">
+          {% csrf_token %}
+          {{ validation_form.analyzed_route_id }}
+          <div class="validation-evidence-grid">
+            <div><span>Aferição real</span><strong>{{ metrics.labor_per_unit_seconds|minutes_per_piece }}</strong><small>tempo homem observado</small></div>
+            <div><span>Roteiro vigente</span><strong>{{ metrics.route.labor_seconds|minutes_per_piece }}</strong><small>referência atual comparada</small></div>
+            <div class="recommended"><span>Referência sugerida</span><strong>{{ suggested_reference|minutes_per_piece }}</strong><small>{% if item_comparison.rows|length >= 2 %}mediana das últimas aferições entre fábricas{% else %}melhor evidência disponível nesta análise{% endif %}</small></div>
+          </div>
+          <div class="analysis-summary {{ metrics.classification|status_class }}">
+            <span class="eyebrow">Leitura automática de apoio</span>
+            <strong>{{ metrics.classification|classification_label }} · {{ metrics.deviation_percent|percent }}</strong>
+            <p>Este indicador não substitui o julgamento técnico. Verifique método, lote, equipamento, mão de obra e repetibilidade antes de recomendar mudança.</p>
+          </div>
+          <div class="validation-fields">
+            <div class="field-group"><label for="{{ validation_form.result.id_for_label }}">Decisão da Engenharia</label>{{ validation_form.result }}{% for error in validation_form.result.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            <div class="field-group technical-target-field">
+              <label for="{{ validation_form.reference_minutes.id_for_label }}">{{ validation_form.reference_minutes.label }} <i data-tooltip="Meta recomendada; não altera automaticamente o roteiro vigente">?</i></label>
+              {{ validation_form.reference_minutes }}
+              <span class="help-text"><strong>O que significa:</strong> é o tempo-alvo que a Engenharia considera tecnicamente sustentável para o processo. Ele documenta a recomendação e não altera o roteiro automaticamente.</span>
+              {% for error in validation_form.reference_minutes.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field-group field-span-2"><label for="{{ validation_form.technical_notes.id_for_label }}">Fundamentação técnica e ação recomendada</label>{{ validation_form.technical_notes }}<span class="help-text">Registre causa provável, evidências verificadas, ação de processo e condição para eventual revisão do roteiro.</span>{% for error in validation_form.technical_notes.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+          </div>
+          <div class="validation-submit-bar"><div><strong>Registro permanente</strong><small>A decisão, o roteiro usado e o tempo proposto serão preservados no histórico.</small></div><button class="btn btn-primary btn-lg" type="submit">Validar e preservar histórico</button></div>
+        </form>
+        {% else %}
+        <div class="empty-state compact"><strong>Selecione um roteiro para validar.</strong><p>A validação técnica registrará exatamente qual referência foi utilizada na comparação.</p></div>
+        {% endif %}
+      {% else %}
+      <div class="empty-state compact"><strong>Aguardando validação técnica.</strong><p>Um responsável pela governança deverá selecionar o roteiro e registrar o parecer.</p></div>
+      {% endif %}
+    {% else %}
+    <div class="empty-state compact"><strong>Aferição em rascunho.</strong><p>Conclua o registro para liberar a análise e a validação.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">Histórico do item</span><h2>Outras aferições</h2></div><a href="{% url 'comparison' %}?item={{ measurement.item_id }}{% if analysis_route %}&route={{ analysis_route.pk }}{% endif %}">Comparar fábricas →</a></div>
+    <div class="attention-list">
+      {% for sibling in siblings %}
+      <a class="attention-item" href="{% url 'measurement_detail' sibling.pk %}{% if analysis_route %}?route={{ analysis_route.pk }}{% endif %}">
+        <span class="attention-icon info">◷</span>
+        <span><strong>{{ sibling.factory.name }}</strong><small>{{ sibling.number }} · {{ sibling.measurement_date|date:'d/m/Y H:i' }}</small></span>
+        <span class="status-badge {{ sibling.status|status_class }}">{{ sibling.get_status_display }}</span>
+      </a>
+      {% empty %}<div class="empty-state compact">Esta é a primeira aferição registrada para o item.</div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}{{ title }} | Gestão de Tempos{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Navegação estrutural"><a href="{% url 'measurement_list' %}">Aferições</a><span>›</span><span>{{ title }}</span></nav>
+<header class="page-header measurement-heading">
+  <div>
+    <span class="eyebrow">Registro técnico de campo</span>
+    <h1>{{ title }}</h1>
+    <p>Selecione o material e o roteiro de comparação. A aferição pertence ao material e à fábrica, enquanto a referência escolhida fica preservada para a análise da Engenharia.</p>
+  </div>
+  <div class="header-badge-stack">
+    <span class="instruction-badge" data-tooltip="A escolha permanece registrada e pode ser alterada deliberadamente durante a validação">Roteiro de comparação preservado</span>
+    {% if measurement %}<span class="status-badge {{ measurement.status|status_class }}">{{ measurement.get_status_display }}</span>{% endif %}
+  </div>
+</header>
+
+{% if draft_enabled %}
+<div class="draft-toolbar">
+  <div><span class="draft-dot" aria-hidden="true"></span><strong>Rascunho local protegido</strong><small id="draftStatus" aria-live="polite">Campos, operações e microetapas são preservados neste navegador.</small></div>
+  <button class="btn btn-ghost btn-sm" type="button" id="discardMeasurementDraft" data-tooltip="Remove somente o rascunho ainda não salvo">Descartar rascunho</button>
+</div>
+<div class="draft-restored is-hidden" id="draftRestored" role="status"><strong>Rascunho recuperado.</strong> Os dados anteriores foram restaurados.</div>
+{% endif %}
+
+<form method="post"
+      id="measurementForm"
+      data-measurement-form
+      data-draft-enabled="{{ draft_enabled|yesno:'true,false' }}"
+      data-draft-key="gestao_tempos:measurement:draft:user-{{ request.user.pk }}:factory-{{ factory_scope_key }}"
+      data-server-posted="{{ server_posted|yesno:'true,false' }}">
+  {% csrf_token %}
+  <div class="measurement-action-dock">
+    <div class="measurement-action-copy"><span class="eyebrow">Ações da aferição</span><strong>Preenchimento em minutos</strong><small>Revise os campos e preserve o registro antes de sair.</small></div>
+    <div class="measurement-action-buttons"><a class="btn btn-secondary" href="{% if measurement %}{% url 'measurement_detail' measurement.pk %}{% else %}{% url 'measurement_list' %}{% endif %}">Voltar</a><button class="btn btn-primary btn-lg" type="submit" data-tooltip="Valida os campos e mantém a aferição como rascunho até a conclusão">Salvar aferição</button></div>
+  </div>
+  <section class="panel form-panel measurement-identification">
+    <div class="form-section-heading"><span>01</span><div><h2>Identificação e rastreabilidade</h2><p>Registre responsável, instante exato, material e unidade fabril.</p></div></div>
+    <div class="form-grid measurement-form-grid">
+      <div class="field-group"><label for="{{ form.measurer_name.id_for_label }}">Aferidor (nome do responsável) <i data-tooltip="Responsável que executou ou acompanhou a cronometragem">?</i></label>{{ form.measurer_name }}{% for error in form.measurer_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field-group"><label class="field-label-line" for="{{ form.measurement_date.id_for_label }}"><span>Data e hora da aferição <i data-tooltip="Registro completo no formato dia/mês/ano, hora, minuto e segundo">?</i></span><small>Exibição: DD/MM/AAAA HH:mm:ss</small></label>{{ form.measurement_date }}{% for error in form.measurement_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field-group"><label for="{{ form.factory.id_for_label }}">Fábrica</label>{{ form.factory }}{% for error in form.factory.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field-group"><label for="{{ form.total_quantity.id_for_label }}">Quantidade total aferida</label>{{ form.total_quantity }}{% for error in form.total_quantity.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field-group field-span-2">
+        <label class="field-label-line" for="{{ form.item_label.id_for_label }}"><span>Produto / conjunto / peça <i data-tooltip="Ao focar, a lista completa é aberta; digite para filtrar">?</i></span><small>A seleção abre todos os roteiros associados e sugere o principal, quando definido.</small></label>
+        <div class="autocomplete-wrap">{{ form.item_label }}{{ form.item_id }}<div class="autocomplete-results is-hidden"></div></div>
+        {% for error in form.item_label.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        {% for error in form.item_id.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="field-group field-span-2"><label for="{{ form.notes.id_for_label }}">Contexto da aferição</label>{{ form.notes }}{% for error in form.notes.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section class="route-reference-card is-hidden" id="routeReferenceCard" aria-live="polite">
+    <div class="route-reference-icon" aria-hidden="true">◷</div>
+    <div class="route-reference-copy"><span>Roteiro para comparação</span><strong id="routeReferenceTitle">Selecione uma referência</strong><small id="routeReferenceMeta">A escolha ficará gravada nesta aferição.</small></div>
+    <div class="route-reference-control">
+      <label for="routeComparisonSelect">Referência associada</label>
+      <select id="routeComparisonSelect" class="form-select" data-no-combobox aria-label="Roteiro para comparação"></select>
+      {{ form.comparison_route_id }}
+      {% for error in form.comparison_route_id.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="route-reference-actions"><small>Use a referência para preparar o formulário sem alterar o vínculo da aferição com o material.</small><button class="btn btn-light btn-sm btn-load-operations" type="button" id="loadRouteOperations" data-tooltip="Substitui operações vazias pelas operações do roteiro escolhido">Carregar operações</button></div>
+  </section>
+
+  <section class="panel measurement-editor top-gap" data-measurement-editor>
+    <div class="panel-heading measurement-editor-heading">
+      <div class="measurement-editor-heading-copy"><span class="eyebrow">02 · Macrooperações e microetapas</span><h2>Estrutura observada do processo <small>Abra cada operação para registrar suboperações cronometradas e ocorrências específicas.</small></h2></div>
+      <div class="editor-summary"><span id="operationCount">0 operações</span><span id="substepCount">0 microetapas</span></div>
+    </div>
+
+    <div class="operation-list" id="measurementRows">
+      {% for row in steps %}
+      {% with token=row.token|default:'step-1' %}
+      <article class="operation-card step-row" data-step-token="{{ token }}">
+        <input type="hidden" name="step_token[]" value="{{ token }}">
+        <div class="operation-card-head">
+          <button class="operation-toggle" type="button" aria-expanded="true" data-tooltip="Expandir ou recolher detalhes da operação"><span class="operation-chevron">⌄</span></button>
+          <div class="operation-identity"><span class="operation-sequence">OP <b class="js-operation-label">{{ row.operation_code|default:'nova' }}</b></span><strong class="js-operation-title">{{ row.standard_description|default:'Nova operação' }}</strong><small class="js-operation-meta">Configure o tempo macro e suas microetapas</small></div>
+          <output class="operation-total js-row-total">—</output>
+          <button class="remove-step" type="button" aria-label="Remover operação" data-tooltip="Remover esta macrooperação e suas microetapas">×</button>
+        </div>
+        <div class="operation-card-body">
+          <div class="operation-form-grid">
+            <div class="field-group compact operation-sequence-field"><label>Sequência</label><input name="step_sequence[]" value="{% if row.sequence %}{{ row.sequence }}{% else %}{{ forloop.counter }}0{% endif %}" inputmode="numeric" aria-label="Sequência"></div>
+            <div class="field-group compact operation-code-field"><label>Operação de referência</label><input name="step_operation_code[]" value="{{ row.operation_code }}" placeholder="Ex.: 0010" aria-label="Operação de referência"></div>
+            <div class="field-group compact operation-stage-field"><label>Etapa do processo</label><input name="step_process_stage[]" value="{{ row.process_stage }}" placeholder="Ex.: Soldagem" required aria-label="Etapa do processo"></div>
+            <div class="field-group compact field-span-full operation-standard-field"><label>Descrição padrão</label><input name="step_standard_description[]" value="{{ row.standard_description }}" placeholder="Descrição macro da operação" required aria-label="Descrição padrão"></div>
+            <div class="field-group compact operation-factory-field"><label>Descrição na fábrica</label><input name="step_factory_description[]" value="{{ row.factory_description }}" placeholder="Como esta unidade executa a operação" aria-label="Descrição da fábrica"></div>
+            <div class="field-group compact operation-quantity-field"><label>Quantidade</label><input name="step_quantity[]" value="{{ row.quantity|default:'1' }}" inputmode="decimal" class="js-qty" aria-label="Quantidade"></div>
+            <div class="field-group compact operation-people-field"><label>Pessoas</label><input name="step_people[]" value="{{ row.people_count|default:'1' }}" inputmode="decimal" class="js-people" aria-label="Pessoas"></div>
+            <div class="field-group compact field-span-full operation-time-field"><label>Tempo macro</label><div class="input-with-static-unit"><input name="step_time_value[]" value="{{ row.time_value }}" inputmode="numeric" step="1" class="js-time" required aria-label="Tempo medido em minutos"><span aria-hidden="true">min</span><input type="hidden" name="step_time_unit[]" class="js-unit" value="MM"></div><span class="help-text">Unidade fixa corporativa; resultado calculado em min/pç.</span></div>
+            <div class="field-group compact field-span-full operation-notes-field"><label>Observações da operação</label><textarea name="step_notes[]" rows="2" placeholder="Método, equipamento, interferências ou condições...">{{ row.notes }}</textarea></div>
+            <input type="hidden" name="step_machine_value[]" value="{{ row.machine_value }}">
+            <input type="hidden" name="step_machine_unit[]" value="{{ row.machine_unit|default:'MM' }}">
+          </div>
+
+          <div class="substep-section">
+            <div class="substep-heading"><div><strong>Microetapas cronometradas</strong><small>Detalhe pequenas ações que compõem a operação macro.</small></div><button class="btn btn-ghost btn-sm add-substep" type="button">＋ Adicionar microetapa</button></div>
+            <div class="substep-list">
+              {% for substep in row.substeps %}
+              <div class="substep-row">
+                <span class="substep-index">{{ forloop.counter|stringformat:'02d' }}</span>
+                <input name="substep_{{ token }}_sequence[]" value="{% if substep.sequence %}{{ substep.sequence }}{% else %}{{ forloop.counter }}0{% endif %}" inputmode="numeric" aria-label="Sequência da microetapa">
+                <input name="substep_{{ token }}_description[]" value="{{ substep.description }}" placeholder="Descrição da microetapa" aria-label="Descrição da microetapa">
+                <div class="input-with-static-unit"><input name="substep_{{ token }}_time_value[]" value="{{ substep.time_value }}" inputmode="numeric" step="1" aria-label="Tempo da microetapa em minutos"><span aria-hidden="true">min</span><input type="hidden" name="substep_{{ token }}_time_unit[]" value="MM"></div>
+                <input name="substep_{{ token }}_notes[]" value="{{ substep.notes }}" placeholder="Observação" aria-label="Observações da microetapa">
+                <button class="remove-substep" type="button" aria-label="Remover microetapa">×</button>
+              </div>
+              {% empty %}<div class="substep-empty">Nenhuma microetapa adicionada. Use o botão acima para detalhar a operação.</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endwith %}
+      {% endfor %}
+    </div>
+
+    <div class="add-row-bar">
+      <p><strong>Tempo homem = tempo macro × pessoas ÷ quantidade.</strong><br>O cálculo e a apresentação seguem o padrão min/pç; microetapas não alteram o total macro.</p>
+      <button class="btn btn-secondary" type="button" id="addMeasurementRow">＋ Nova operação manual</button>
+    </div>
+  </section>
+
+</form>
+
+<template id="measurementRowTemplate">
+  <article class="operation-card step-row" data-step-token="">
+    <input type="hidden" name="step_token[]" value="">
+    <div class="operation-card-head">
+      <button class="operation-toggle" type="button" aria-expanded="true"><span class="operation-chevron">⌄</span></button>
+      <div class="operation-identity"><span class="operation-sequence">OP <b class="js-operation-label">nova</b></span><strong class="js-operation-title">Nova operação</strong><small class="js-operation-meta">Configure o tempo macro e suas microetapas</small></div>
+      <output class="operation-total js-row-total">—</output>
+      <button class="remove-step" type="button" aria-label="Remover operação">×</button>
+    </div>
+    <div class="operation-card-body">
+      <div class="operation-form-grid">
+        <div class="field-group compact operation-sequence-field"><label>Sequência</label><input name="step_sequence[]" inputmode="numeric"></div>
+        <div class="field-group compact operation-code-field"><label>Operação de referência</label><input name="step_operation_code[]" placeholder="Ex.: 0010"></div>
+        <div class="field-group compact operation-stage-field"><label>Etapa do processo</label><input name="step_process_stage[]" placeholder="Ex.: Soldagem" required></div>
+        <div class="field-group compact field-span-full operation-standard-field"><label>Descrição padrão</label><input name="step_standard_description[]" placeholder="Descrição macro da operação" required></div>
+        <div class="field-group compact operation-factory-field"><label>Descrição na fábrica</label><input name="step_factory_description[]" placeholder="Como esta unidade executa a operação"></div>
+        <div class="field-group compact operation-quantity-field"><label>Quantidade</label><input name="step_quantity[]" value="1" inputmode="decimal" class="js-qty"></div>
+        <div class="field-group compact operation-people-field"><label>Pessoas</label><input name="step_people[]" value="1" inputmode="decimal" class="js-people"></div>
+        <div class="field-group compact field-span-full operation-time-field"><label>Tempo macro</label><div class="input-with-static-unit"><input name="step_time_value[]" inputmode="numeric" step="1" class="js-time" required aria-label="Tempo macro em minutos"><span aria-hidden="true">min</span><input type="hidden" name="step_time_unit[]" class="js-unit" value="MM"></div><span class="help-text">Unidade fixa corporativa; resultado calculado em min/pç.</span></div>
+        <div class="field-group compact field-span-full operation-notes-field"><label>Observações da operação</label><textarea name="step_notes[]" rows="2" placeholder="Método, equipamento, interferências ou condições..."></textarea></div>
+        <input type="hidden" name="step_machine_value[]"><input type="hidden" name="step_machine_unit[]" value="MM">
+      </div>
+      <div class="substep-section"><div class="substep-heading"><div><strong>Microetapas cronometradas</strong><small>Detalhe pequenas ações que compõem a operação macro.</small></div><button class="btn btn-ghost btn-sm add-substep" type="button">＋ Adicionar microetapa</button></div><div class="substep-list"><div class="substep-empty">Nenhuma microetapa adicionada. Use o botão acima para detalhar a operação.</div></div></div>
+    </div>
+  </article>
+</template>
+
+<template id="substepRowTemplate">
+  <div class="substep-row">
+    <span class="substep-index">01</span>
+    <input data-substep-field="sequence" inputmode="numeric" aria-label="Sequência da microetapa">
+    <input data-substep-field="description" placeholder="Descrição da microetapa" aria-label="Descrição da microetapa">
+    <div class="input-with-static-unit"><input data-substep-field="time_value" inputmode="numeric" step="1" aria-label="Tempo da microetapa em minutos"><span aria-hidden="true">min</span><input type="hidden" data-substep-field="time_unit" value="MM"></div>
+    <input data-substep-field="notes" placeholder="Observação" aria-label="Observações da microetapa">
+    <button class="remove-substep" type="button" aria-label="Remover microetapa">×</button>
+  </div>
+</template>
+{% endblock %}
