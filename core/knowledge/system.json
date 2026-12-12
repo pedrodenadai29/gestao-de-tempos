@@ -1,0 +1,304 @@
+{
+  "version": "20261027.2",
+  "documents": [
+    {
+      "id": "overview",
+      "title": "Visão Geral e indicadores",
+      "terms": "painel dashboard resumo quantidade contador total afericoes status",
+      "text": "A Visão Geral resume as fábricas selecionadas no topo: itens, roteiros, operações e aferições. O contador do menu Aferições inclui rascunhos, concluídas, em análise e validadas. Pendentes de validação são um indicador separado. Roteiros compartilhados contam uma vez no conjunto selecionado.",
+      "page": "dashboard",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "factory-filter",
+      "title": "Selecionar uma ou várias fábricas",
+      "terms": "filtro selecionar unidade fabrica todas conjunto multipla consulta dados",
+      "text": "Use Fábricas em análise no topo. Marque uma unidade ou combine várias; Todas consulta o conjunto autorizado. A seleção atualiza os dados automaticamente e mantém a aba e a rolagem. A lista pode ser pesquisada por código ou nome e fecha ao sair com o mouse. Um administrador da unidade só pode selecionar sua própria unidade.",
+      "page": "dashboard",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "new-measurement",
+      "title": "Cadastrar uma nova aferição",
+      "terms": "criar cadastrar nova registrar medir afericao etapa campo",
+      "text": "Abra Nova Aferição, escolha o material, a fábrica e um roteiro associado ao material. Informe data/hora, aferidor e quantidade. Registre as macroetapas, quantidades, pessoas e tempos observados; microetapas detalham cada macroetapa. Salvar cria um rascunho no banco. Depois use Concluir aferição para encaminhar à análise.",
+      "page": "measurement_create",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "draft",
+      "title": "Rascunho e recuperação de formulário",
+      "terms": "rascunho recuperar formulario salvar navegador local dados",
+      "text": "Uma aferição salva começa como Rascunho e pode ser editada. O formulário também guarda recuperação local antes do salvamento, separada por usuário, ambiente e fábricas selecionadas. Um rascunho não renova o prazo de revisão. Descartar o rascunho local não exclui aferições já salvas.",
+      "page": "measurement_list",
+      "query": {
+        "status": "DRAFT"
+      },
+      "global_only": false
+    },
+    {
+      "id": "measurement-list",
+      "title": "Encontrar aferições",
+      "terms": "buscar pesquisar listar historico afericao numero item codigo",
+      "text": "A lista Aferições permite pesquisar número, código ou descrição do material e filtrar status. Ela respeita as fábricas selecionadas e a permissão do usuário. Abra o número da aferição para consultar etapas, roteiro, tempos, comparação e parecer.",
+      "page": "measurement_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "delete-measurement",
+      "title": "Excluir uma aferição",
+      "terms": "deletar apagar remover excluir afericao duplicada incorreta",
+      "text": "Abra a aferição e clique em Excluir aferição. Confira número, material e fábrica, informe o motivo e confirme. A exclusão está disponível inclusive para aferições validadas, dentro da fábrica autorizada. O registro sai das consultas, contadores e análises; etapas, pareceres, autor e motivo permanecem na auditoria. A fila de revisão volta a considerar a aferição restante mais recente.",
+      "page": "measurement_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "edit-measurement",
+      "title": "Editar e concluir aferições",
+      "terms": "editar corrigir alterar concluir status afericao",
+      "text": "Na aferição, use Editar enquanto ela não estiver validada. Editar uma concluída a devolve a Rascunho. Use Concluir aferição quando a evidência estiver pronta. Aferições validadas são bloqueadas para edição; registre uma nova aferição ou exclua o registro incorreto com justificativa.",
+      "page": "measurement_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "validate",
+      "title": "Validar aferições e registrar parecer",
+      "terms": "validar engenharia parecer tecnico aprovar pendente conclusao",
+      "text": "Abra uma aferição concluída, confira o roteiro para comparação e preencha a validação da Engenharia. A referência técnica é expressa em minutos por peça. O roteiro escolhido e o parecer ficam preservados. Um administrador da unidade valida aferições somente na sua unidade; o geral atua em todas.",
+      "page": "measurement_list",
+      "query": {
+        "status": "CONCLUDED"
+      },
+      "global_only": false
+    },
+    {
+      "id": "coverage",
+      "title": "Cobertura e revisões periódicas",
+      "terms": "cobertura prioridade revisao vencida prazo aviso trimestral dias sem afericao",
+      "text": "Cobertura e revisões organiza cada combinação de material e fábrica. Prioridade 1: sem aferição concluída. Prioridade 2: revisão vencida. Planejamento: vencimento nos próximos dias. Referência vigente: em dia. O contador do menu soma as combinações sem aferição concluída e com revisão vencida, sem contar aferições individuais.",
+      "page": "measurement_reviews",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "review-cycle",
+      "title": "Prazo de revisão da aferição",
+      "terms": "periodicidade 90 trimestral tres meses 14 dias prazo renovar",
+      "text": "O ciclo padrão de revisão é de 90 dias, com aviso 14 dias antes. Conta a data da última aferição concluída, em análise ou validada de cada material na fábrica. Rascunho não reinicia o prazo. Mudanças de método, máquina ou ferramental justificam aferição antecipada. Materiais ainda sem aferição têm prioridade sobre revisões.",
+      "page": "measurement_reviews",
+      "query": {
+        "status": "all"
+      },
+      "global_only": false
+    },
+    {
+      "id": "no-measurement",
+      "title": "Materiais sem aferição",
+      "terms": "sem aferir materiais nunca primeira cobertura prioridade inicial",
+      "text": "Abra Cobertura e revisões e selecione Prioridade 1 para ver os materiais ainda sem aferição concluída em cada fábrica. A ação Aferir material abre o formulário já com material e fábrica. Para aparecer na fila, o material deve estar ativo e associado à fábrica.",
+      "page": "measurement_reviews",
+      "query": {
+        "status": "never"
+      },
+      "global_only": false
+    },
+    {
+      "id": "late-reviews",
+      "title": "Revisões vencidas",
+      "terms": "atrasadas vencidas pendentes antigas revisar afericoes",
+      "text": "O card Prioridade 2 mostra combinações de material e fábrica cuja última aferição concluída ultrapassou o ciclo. Faça uma nova aferição; depois de concluída, ela renova o prazo. Os cards mantêm a posição da página ao filtrar.",
+      "page": "measurement_reviews",
+      "query": {
+        "status": "overdue"
+      },
+      "global_only": false
+    },
+    {
+      "id": "catalog",
+      "title": "Produtos, conjuntos e peças",
+      "terms": "material produto conjunto peca item cadastro catalogo hierarquia",
+      "text": "Cadastre materiais em Produtos / Conjuntos / Peças. Escolha o tipo, código, descrição e fábricas onde se aplicam. A hierarquia pode relacionar pai e filhos, sem ciclos. Administradores da unidade cadastram materiais para sua unidade. Um cadastro compartilhado entre fábricas é mantido pelo administrador geral.",
+      "page": "item_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "route-link",
+      "title": "Associar um roteiro a um material",
+      "terms": "vincular associar referencia roteiro principal padrao produto material",
+      "text": "Abra o material e use as ações de roteiros associados. Defina o roteiro principal para sugeri-lo em novas aferições. A aferição pertence ao material e à fábrica; o roteiro é sua referência de comparação. O roteiro precisa estar disponível para a fábrica. Referências com histórico têm proteção contra remoção indevida.",
+      "page": "item_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "routes",
+      "title": "Consultar roteiros e operações",
+      "terms": "roteiro operacao sap totvs referencia tempo padrao maquina gm",
+      "text": "Em Roteiros, pesquise descrição ou identificadores SAP/TOTVS e abra o detalhe para ver operações, grupos de máquina, tempos de preparação, homem e máquina e revisões importadas. O roteiro deve ter vínculo explícito com as fábricas para aparecer em uma seleção específica.",
+      "page": "route_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "empty-routes",
+      "title": "Roteiros não aparecem na fábrica",
+      "terms": "sem roteiro vazio zero filtro fabrica vinculo atribuicao",
+      "text": "Um roteiro sem fábrica definida aparece apenas na consulta Todas do administrador geral. Para aparecer em uma unidade, associe o roteiro explicitamente à fábrica na administração técnica. Colunas M e N da planilha cadastram fábricas e não definem automaticamente a propriedade de cada linha de roteiro.",
+      "page": "route_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "labor",
+      "title": "Cálculo do tempo homem por peça",
+      "terms": "calculo formula tempo homem pessoas quantidade unidade segundos minutos",
+      "text": "O tempo homem por peça de uma macroetapa é tempo medido × pessoas ÷ quantidade executada da etapa. A aferição soma os resultados das macroetapas. A quantidade do cabeçalho não substitui os divisores das etapas. O banco guarda segundos com precisão decimal; a edição aceita frações de minuto.",
+      "page": "comparison",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "elapsed",
+      "title": "Tempo decorrido, máquina e microetapas",
+      "terms": "tempo decorrido maquina microetapa suboperacao preparacao setup quantidade",
+      "text": "O tempo decorrido por peça é tempo medido ÷ quantidade executada da macroetapa. Tempo homem pondera as pessoas. Preparação, homem e máquina são separados; setup não é amortizado automaticamente por lote. Microetapas detalham a execução e não somam automaticamente ao total da macroetapa.",
+      "page": "comparison",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "deviation",
+      "title": "Desvio e classificação técnica",
+      "terms": "desvio percentual divergente critico adequado atencao 5 10 20",
+      "text": "O desvio é (tempo aferido − tempo do roteiro) ÷ tempo do roteiro × 100. Referência zero torna o desvio indisponível. Pelo desvio absoluto: até 5% adequado; até 10% atenção; até 20% divergente; acima de 20% crítico. O parecer da Engenharia continua sendo a decisão técnica.",
+      "page": "comparison",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "comparison",
+      "title": "Comparar tempos entre fábricas",
+      "terms": "analisar comparar tempos comparacao multifabrica mediana recomendado",
+      "text": "Em Analisar Tempos, escolha um material e seu roteiro. A comparação usa a aferição não rascunho mais recente de cada fábrica selecionada. Mediana, amplitude e diagnóstico ajudam a avaliar diferenças. Escolher várias fábricas no topo não altera a autorização de edição do usuário.",
+      "page": "comparison",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "analytics",
+      "title": "Análise e Decisão",
+      "terms": "analytics analise decisao dispersao heatmap mapa calor aderencia estatistica",
+      "text": "Análise e Decisão usa somente as fábricas selecionadas no topo. A tela considera as aferições comparáveis, seus desvios e indicadores por item/fábrica. Ao abrir um ponto do mapa de calor, você vai à lista de aferições daquele recorte. Uma mesma referência compartilhada não é duplicada na contagem do conjunto.",
+      "page": "analytics",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "import",
+      "title": "Importar roteiros por arquivo",
+      "terms": "importar excel xlsx xls csv planilha arquivo lote sap totvs",
+      "text": "Importações aceita Excel XLSX/XLS e CSV. Faça a pré-análise, revise inclusões, alterações e linhas inválidas antes de confirmar. Dados iguais são ignorados, e mudanças preservam revisões de referência. A importação é por arquivo; não existe integração automática com SAP ou gravação no ERP. O arquivo pode reunir várias unidades, por isso a carga exige administrador geral.",
+      "page": "import_list",
+      "query": {},
+      "global_only": true
+    },
+    {
+      "id": "units",
+      "title": "Cadastro de fábricas",
+      "terms": "unidade filial fabrica codigo nome organizacao ativo cadastro",
+      "text": "Fábricas mantém código, nome, organização e ativação das unidades autorizadas. A unidade do funcionário é definida em seu perfil de acesso. Filtro de consulta e perfil têm funções diferentes: o filtro restringe dados; o perfil determina quais fábricas estão autorizadas.",
+      "page": "factory_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "permissions",
+      "title": "Configurar perfil e unidade do usuário",
+      "terms": "permissao perfil acesso login usuario funcionario origem administrador victorio pcicilini",
+      "text": "Em Administração, abra Configurar perfis de acesso. Administrador geral consulta e modifica todas as fábricas. Administrador da unidade consulta, adiciona, edita, exclui e valida somente na unidade do funcionário. A unidade é obrigatória nesse perfil. pcicilini atua em todas; victorio fica em C003 — RIO PRETO I.",
+      "page": "access_list",
+      "query": {},
+      "global_only": true
+    },
+    {
+      "id": "local-rights",
+      "title": "Meus acessos e unidade autorizada",
+      "terms": "minha permissao perfil acesso login usuario unidade administrador restrito victorio",
+      "text": "O administrador da unidade consulta e modifica somente os dados da unidade atribuída pelo administrador geral. O filtro e os links diretos também respeitam essa restrição. Se precisar mudar sua unidade ou seu perfil, solicite ao responsável pelos acessos. Cadastros compartilhados entre fábricas exigem o administrador geral.",
+      "page": "factory_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "accounts",
+      "title": "Criar login e alterar senha de funcionário",
+      "terms": "novo usuario criar login conta senha ativar inativar funcionario",
+      "text": "Em Administração → Criar login de usuário, informe nome, login, senha, perfil e unidade do funcionário. Em Configurar perfis de acesso, abra um usuário para ajustar seu perfil ou senha. Senha em branco mantém a atual. Login inativo impede novos acessos. O sistema impede que o administrador retire seu próprio acesso global e fique bloqueado.",
+      "page": "access_list",
+      "query": {},
+      "global_only": true
+    },
+    {
+      "id": "audit",
+      "title": "Auditoria de alterações e exclusões",
+      "terms": "auditoria log historico rastreabilidade autor motivo exclusao",
+      "text": "Auditoria mostra criação, alterações, conclusão, validação, importações e exclusões, com usuário e data. A exclusão de aferição preserva o registro original, etapas e pareceres e registra seu motivo. A consulta de auditoria respeita a fábrica autorizada, incluindo os eventos de aferições excluídas.",
+      "page": "audit_list",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "administration",
+      "title": "Administração operacional e técnica",
+      "terms": "administracao configuracao manutencao controles acessos logs configuracoes",
+      "text": "Administração reúne atalhos operacionais, perfis de usuário e atividade do sistema. Os quadros Controle de acessos, Logs do sistema e Configurações globais são indicadores informativos. Use Administração técnica avançada para manutenção técnica. Apenas o administrador geral configura outros usuários e estruturas compartilhadas.",
+      "page": "administration",
+      "query": {},
+      "global_only": true
+    },
+    {
+      "id": "environments",
+      "title": "Bases REAL e TESTE independentes",
+      "terms": "teste real bat ambiente dados isolamento base demonstracao",
+      "text": "Os inicializadores REAL e TESTE usam bancos, portas, cookies, sessões, filtros e rascunhos separados. TESTE permite dados demonstrativos; REAL bloqueia a geração dessa massa. Antes de atualizar uma instalação em uso, preserve seus bancos e arquivos de mídia. O inicializador faz backup antes de migrações pendentes.",
+      "page": "dashboard",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "navigation",
+      "title": "Navegação, tema e tela cheia",
+      "terms": "fullscreen tema claro escuro tela cheia navegacao f5 rolagem",
+      "text": "No cabeçalho, use o ícone de tema para alternar claro/escuro e o de tela cheia para ampliar a área de trabalho. A navegação mantém a aba quando você muda as fábricas. F5 inicia a página no topo. O assistente permite pesquisar orientações e registros e abrir os respectivos tópicos.",
+      "page": "dashboard",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "assistant",
+      "title": "Como usar a pesquisa assistida",
+      "terms": "assistente chat chatbot pesquisa ajuda rag conhecimento",
+      "text": "Digite uma dúvida de uso, um código de material, um número de aferição ou uma referência de roteiro. A pesquisa reúne orientações do sistema e registros autorizados no recorte atual, sempre com links de origem. Perguntas sem evidência são sinalizadas. O assistente consulta informações; as ações de alteração continuam nas telas de cada registro.",
+      "page": "global_search",
+      "query": {},
+      "global_only": false
+    },
+    {
+      "id": "clear-audit",
+      "title": "Limpar histórico de auditoria",
+      "terms": "limpar auditoria excluir historico registros logs administrador gerente pcicilini",
+      "text": "Somente pcicilini com acesso administrativo completo pode usar Limpar auditoria. Abra Auditoria, clique em Limpar auditoria e digite LIMPAR AUDITORIA para confirmar. A exclusão é definitiva e abrange o histórico de todas as fábricas existente ao abrir a confirmação, mesmo com filtros ativos. Não gera cópia, download nem registro da própria limpeza. Aferições, etapas, pareceres e cadastros são preservados. Atividades posteriores continuam no histórico. A confirmação vale por 15 minutos. O chat não realiza a limpeza.",
+      "page": "audit_clear",
+      "query": {},
+      "global_only": true,
+      "primary_only": true
+    }
+  ]
+}
