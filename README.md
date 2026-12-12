@@ -1,6 +1,6 @@
 # Gestão de Tempos
 
-**Classificação:** sistema interno · **Visibilidade recomendada:** privada · **Versão de referência:** 20261027.3 · **Branch principal:** `main`
+**Classificação:** sistema interno · **Visibilidade:** pública · **Versão de referência:** 20261027.3 · **Branch principal:** `main`
 
 ## Visão geral
 
