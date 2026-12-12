@@ -1,0 +1,160 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br" data-theme="light" data-storage-namespace="{{ app_storage_namespace }}" data-factory-scope="{{ factory_scope_key|default:'none' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gestão de Tempos — cronoanálise, auditoria e validação de tempos de fabricação">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Gestão de Tempos{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <script>
+    // Take control before the browser restores the old offset on a reload.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const reloadNavigation = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    const resetReloadScroll = () => {
+      if (!reloadNavigation) return;
+      const previous = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+      requestAnimationFrame(() => {
+        window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+        document.documentElement.style.scrollBehavior = previous;
+      });
+    };
+    window.addEventListener('pageshow', resetReloadScroll);
+    window.addEventListener('load', resetReloadScroll, {once: true});
+    try {
+      const savedTheme = localStorage.getItem('{{ app_storage_namespace|escapejs }}:theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261027.3">
+</head>
+<body class="{% block body_class %}{% endblock %}"{% if user.is_authenticated and not standalone_transition %} data-authenticated-shell data-nav-counters-url="{% url 'navigation_counters' %}"{% endif %}>
+<a class="skip-link" href="#mainContent">Ir para o conteúdo</a>
+{% if user.is_authenticated and not standalone_transition %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-menu-heading">
+      <a class="sidebar-home-link" href="{% url 'dashboard' %}" aria-label="Ir para a visão geral" title="Visão Geral" data-tooltip="Visão Geral" data-tooltip-placement="bottom">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+      </a>
+      <span class="sidebar-menu-copy"><strong>Menu principal</strong><small>Operacional</small></span>
+    </div>
+
+    <nav class="nav-group">
+      <span class="nav-label">Análise</span>
+      <a class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}" title="Visão Geral"><span class="nav-icon" aria-hidden="true">◇</span>Visão Geral</a>
+      <a class="nav-item {% if request.resolver_match.url_name == 'comparison' %}active{% endif %}" href="{% url 'comparison' %}" title="Analisar Tempos"><span class="nav-icon" aria-hidden="true">≍</span>Analisar Tempos</a>
+      <a class="nav-item {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}" href="{% url 'analytics' %}" title="Análise &amp; Decisão"><span class="nav-icon" aria-hidden="true">▥</span>Análise &amp; Decisão</a>
+
+      <span class="nav-label">Base de processos</span>
+      <a class="nav-item {% if 'route' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'route_list' %}" title="Roteiros"><span class="nav-icon" aria-hidden="true">⌘</span>Roteiros</a>
+      <a class="nav-item {% if 'import' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'import_list' %}" title="Importações"><span class="nav-icon" aria-hidden="true">⇧</span>Importações{% if nav_pending_imports %}<span class="nav-count">{{ nav_pending_imports }}</span>{% endif %}</a>
+      <a class="nav-item {% if 'item' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'item_list' %}" title="Produtos / Conjuntos / Peças"><span class="nav-icon" aria-hidden="true">▦</span>Produtos / Conjuntos / Peças</a>
+
+      <span class="nav-label">Cronoanálise</span>
+      <a class="nav-item {% if request.resolver_match.url_name == 'measurement_list' or request.resolver_match.url_name == 'measurement_detail' or request.resolver_match.url_name == 'measurement_edit' %}active{% endif %}" href="{% url 'measurement_list' %}" title="Aferições"><span class="nav-icon" aria-hidden="true">◷</span>Aferições<span class="nav-count" data-nav-counter="measurements" title="Total de aferições nas fábricas selecionadas, incluindo rascunhos e validadas">{{ nav_measurement_count }}</span></a>
+      {% if can_write_active_scope %}<a class="nav-item {% if request.resolver_match.url_name == 'measurement_create' %}active{% endif %}" href="{% url 'measurement_create' %}" title="Nova Aferição"><span class="nav-icon" aria-hidden="true">＋</span>Nova Aferição</a>{% endif %}
+      <a class="nav-item {% if request.resolver_match.url_name == 'measurement_reviews' %}active{% endif %}" href="{% url 'measurement_reviews' %}" title="Cobertura e revisões"><span class="nav-icon" aria-hidden="true">↻</span>Cobertura e revisões<span class="nav-count danger" data-nav-counter="reviews" title="Materiais por fábrica sem aferição concluída ou com revisão vencida">{{ nav_review_count }}</span></a>
+
+      <span class="nav-label">Governança</span>
+      <a class="nav-item {% if 'factory' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'factory_list' %}" title="Fábricas"><span class="nav-icon" aria-hidden="true">▤</span>Fábricas</a>
+      <a class="nav-item {% if 'audit' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'audit_list' %}" title="Auditoria"><span class="nav-icon" aria-hidden="true">⌁</span>Auditoria</a>
+      {% if access_policy.can_edit_all %}<a class="nav-item {% if request.resolver_match.url_name == 'administration' or request.resolver_match.url_name == 'access_list' or request.resolver_match.url_name == 'access_edit' or request.resolver_match.url_name == 'access_create' %}active{% endif %}" href="{% url 'administration' %}" title="Administração"><span class="nav-icon" aria-hidden="true">⚙</span>Administração</a>{% endif %}
+    </nav>
+
+  </aside>
+
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Fechar menu"></button>
+
+  <main class="main-area" id="mainContent">
+    <header class="topbar">
+      <button class="icon-button mobile-only" type="button" id="menuToggle" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="topbar-context" aria-label="Contexto da aplicação">
+        <span class="topbar-context-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/><path d="M9 2h6"/></svg>
+        </span>
+        <span><strong>Cronoanálise industrial</strong><small>Tempos de fabricação convertidos em evidência para planejamento e capacidade</small></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button assistant-launcher" id="assistantToggle" type="button" aria-label="Abrir assistente de pesquisa" aria-expanded="false" aria-controls="systemAssistant" data-tooltip="Pesquisar e encontrar ajuda" data-tooltip-placement="bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="16" cy="11" r="1"/></svg></button>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Alternar tema" data-tooltip="Alternar contraste" data-tooltip-placement="bottom">◐</button>
+        <button class="icon-button" id="fullscreenToggle" type="button" aria-label="Ativar tela cheia" aria-pressed="false" data-tooltip="Tela cheia" data-tooltip-placement="bottom">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>
+        </button>
+        <div class="user-menu">
+          <span class="avatar" aria-hidden="true">{{ user.username|slice:':2'|upper }}</span>
+          <span class="user-copy"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.username }}</small></span>
+          <form method="post"
+                action="{% url 'logout' %}"
+                id="sessionLogoutForm"
+                data-session-heartbeat
+                data-session-timeout="1800000"
+                data-session-user="{{ user.pk }}"
+                data-session-id="{{ request.session.session_key|default:'active' }}"
+                data-session-heartbeat-url="{% url 'session_heartbeat' %}"
+                data-session-login-url="{% url 'login' %}">
+            {% csrf_token %}
+            <button class="logout-button" type="submit" title="Sair" aria-label="Sair do sistema">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5"/><path d="M14 8l4 4-4 4M8 12h10"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <div class="factory-scope-bar" aria-label="Filtro global de fábrica">
+      <div class="factory-scope-heading"><span class="factory-scope-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V9l6 3V7l6 3V3h4l2 18ZM7 16v2m5-2v2m5-2v2"/></svg></span><div><strong>Fábricas em análise</strong><small>Selecione uma ou combine unidades.</small></div></div>
+      <form method="post" action="{% url 'select_global_factory' %}" class="factory-scope-form" data-factory-scope-form>
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="factory" value="ALL" data-global-all-value {% if not scope_is_all %}disabled{% endif %}>
+        <details class="factory-picker" data-global-factory-picker>
+          <summary class="factory-picker-trigger" aria-label="Escolher fábricas para todas as abas"><span class="factory-picker-copy"><strong data-global-factory-summary>{{ scope_factory_summary }}</strong><small data-global-factory-caption>{% if scope_is_all %}{{ scope_factory_count }} unidades disponíveis{% elif scope_factory_count == 1 %}1 fábrica selecionada{% else %}{% for factory in scope_factories %}{{ factory.code }}{% if not forloop.last %} · {% endif %}{% endfor %}{% endif %}</small></span><svg class="factory-picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="factory-picker-menu">
+            <div class="factory-picker-header"><strong>Escolher fábricas</strong><button type="button" data-global-picker-close aria-label="Fechar seleção de fábricas">×</button></div>
+            <div class="factory-picker-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" data-global-factory-search placeholder="Buscar código ou nome da fábrica" aria-label="Buscar fábricas" autocomplete="off"></div>
+            <div class="factory-picker-options" role="group" aria-label="Fábricas incluídas na consulta">
+              {% for factory in global_factories %}<label class="factory-picker-option" data-global-factory-option><input type="checkbox" name="factory" value="{{ factory.pk }}" data-global-factory data-factory-code="{{ factory.code }}" data-factory-name="{{ factory.name }}" {% if factory.pk in scope_factory_ids %}checked{% endif %}><span><strong>{{ factory.code }}</strong><small>{{ factory.name }}</small></span></label>{% empty %}<div class="factory-picker-empty">Nenhuma fábrica autorizada.</div>{% endfor %}
+            </div>
+            <div class="factory-picker-empty" data-global-search-empty hidden>Nenhuma fábrica encontrada.</div>
+            <div class="factory-picker-footer"><span>Marque uma ou várias unidades</span><strong data-global-selected-count>{% if scope_is_all %}Todas{% else %}{{ scope_factory_count }} selecionada(s){% endif %}</strong></div>
+          </div>
+        </details>
+        {% if access_policy.can_view_all %}<button class="factory-all-button" type="button" data-global-all aria-pressed="{% if scope_is_all %}true{% else %}false{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/></svg>Todas</button>{% endif %}
+      </form>
+    </div>
+    {% include 'core/assistant/panel.html' %}
+    <section class="page-content">
+      {% if messages %}
+      <div class="toast-stack" id="toastStack" aria-live="polite">
+        {% for message in messages %}<div class="toast {{ message.tags|default:'info' }}"><span>{{ message }}</span><button class="toast-close" type="button" aria-label="Fechar aviso">×</button></div>{% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+{% else %}
+  {% block unauthenticated %}{% endblock %}
+{% endif %}
+<div class="app-modal" id="appConfirmModal" hidden aria-hidden="true">
+  <button class="app-modal-backdrop" type="button" data-modal-cancel tabindex="-1" aria-label="Cancelar"></button>
+  <section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage">
+    <div class="app-dialog-icon" id="appConfirmIcon" aria-hidden="true">!</div>
+    <div class="app-dialog-copy">
+      <span class="eyebrow" id="appConfirmEyebrow">Confirmação necessária</span>
+      <h2 id="appConfirmTitle">Confirmar ação</h2>
+      <p id="appConfirmMessage"></p>
+    </div>
+    <div class="app-dialog-actions">
+      <button class="btn btn-secondary" type="button" data-modal-cancel>Cancelar</button>
+      <button class="btn btn-primary" type="button" id="appConfirmAccept">Confirmar</button>
+    </div>
+  </section>
+</div>
+<script src="{% static 'js/script.js' %}?v=20261027.3"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Acesso confirmado | Gestão de Tempos{% endblock %}
+{% block body_class %}access-transition-page{% endblock %}
+{% block unauthenticated %}
+<main class="access-transfer" data-access-transfer data-target-url="{{ target_url }}">
+  <div class="access-transfer-grid" aria-hidden="true"></div>
+  <div class="access-transfer-sweep" aria-hidden="true"></div>
+
+  <section class="access-transfer-card" aria-labelledby="transferTitle">
+    <div class="access-transfer-status"><i></i> Acesso confirmado</div>
+    <div class="access-transfer-route" aria-hidden="true">
+      <span class="access-transfer-endpoint source"><b>LOGIN</b><small>Identidade</small></span>
+      <span class="access-transfer-line">
+        <i></i>
+        <b class="transfer-packet packet-a"></b>
+        <b class="transfer-packet packet-b"></b>
+        <b class="transfer-packet packet-c"></b>
+      </span>
+      <span class="access-transfer-clock">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="M32 18v15l11 6"/><circle cx="32" cy="32" r="2.5"/></svg>
+      </span>
+      <span class="access-transfer-line final">
+        <i></i>
+        <b class="transfer-packet packet-a"></b>
+        <b class="transfer-packet packet-b"></b>
+        <b class="transfer-packet packet-c"></b>
+      </span>
+      <span class="access-transfer-endpoint target"><b>PAINEL</b><small>Decisão</small></span>
+    </div>
+
+    <div class="access-transfer-copy">
+      <h1 id="transferTitle">Abrindo sua área de cronoanálise</h1>
+      <p>Transferindo o contexto autenticado para o painel de tempos de fabricação.</p>
+    </div>
+
+    <div class="access-transfer-progress" aria-label="Carregando o painel"><i></i></div>
+    <a class="access-transfer-fallback" href="{{ target_url }}">Entrar no painel agora <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  (() => {
+    const transfer = document.querySelector('[data-access-transfer]');
+    if (!transfer) return;
+    const destination = transfer.dataset.targetUrl || '/';
+    let completed = false;
+    const finish = () => {
+      if (completed) return;
+      completed = true;
+      transfer.classList.add('is-complete');
+      window.setTimeout(() => window.location.replace(destination), 180);
+    };
+    window.requestAnimationFrame(() => transfer.classList.add('is-running'));
+    window.setTimeout(finish, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 450 : 1850);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) window.setTimeout(finish, 80);
+    });
+  })();
+</script>
+{% endblock %}
