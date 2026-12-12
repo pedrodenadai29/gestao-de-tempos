@@ -1,0 +1,108 @@
+{
+  "release": "20261026.1",
+  "date": "2026-10-26",
+  "django_cases": 47,
+  "django_result": "passed",
+  "new_migrations_required": false,
+  "javascript": {
+    "factory_switch_uses_live_spa_url": true,
+    "document_reload_calls": 0,
+    "current_tab_preserved": true,
+    "content_only_replaced": true,
+    "scroll_preserved": true,
+    "menu_badges_updated": true,
+    "old_cache_invalidated": true,
+    "late_prefetch_rejected": true,
+    "csrf_sent": true,
+    "old_content_inert_while_pending": true,
+    "retry_hides_stale_data": true,
+    "retry_success": true,
+    "compatible_query_filters_preserved": true,
+    "filter_storage_isolated_by_factory": true,
+    "review_cards_scroll": [
+      {
+        "status": "never",
+        "scrollY": 280
+      },
+      {
+        "status": "overdue",
+        "scrollY": 280
+      },
+      {
+        "status": "soon",
+        "scrollY": 280
+      },
+      {
+        "status": "current",
+        "scrollY": 280
+      }
+    ],
+    "empty_results_do_not_clamp_scroll": true,
+    "ordinary_navigation_still_starts_at_top": true,
+    "browser_rendering": "not executed; actual navigation JavaScript exercised with a controlled DOM and HTTP stubs"
+  },
+  "profile_upgrade_http": {
+    "real": {
+      "profile": "REAL",
+      "business_counts_before": {
+        "Factory": 55,
+        "Route": 17833,
+        "RouteOperation": 51736,
+        "CatalogItem": 0,
+        "FieldMeasurement": 0,
+        "MeasurementStep": 0,
+        "MeasurementSubstep": 0
+      },
+      "business_counts_after": {
+        "Factory": 55,
+        "Route": 17833,
+        "RouteOperation": 51736,
+        "CatalogItem": 0,
+        "FieldMeasurement": 0,
+        "MeasurementStep": 0,
+        "MeasurementSubstep": 0
+      },
+      "admin_identity_and_password_preserved": true,
+      "four_review_cards_connected": true,
+      "review_status_counts": {
+        "never": 0,
+        "overdue": 0,
+        "soon": 0,
+        "current": 0
+      },
+      "factory_switch_keeps_reviews_screen": true,
+      "review_rows_match_factory": true
+    },
+    "test": {
+      "profile": "TEST",
+      "business_counts_before": {
+        "Factory": 10,
+        "Route": 50,
+        "RouteOperation": 150,
+        "CatalogItem": 50,
+        "FieldMeasurement": 501,
+        "MeasurementStep": 1503,
+        "MeasurementSubstep": 3001
+      },
+      "business_counts_after": {
+        "Factory": 10,
+        "Route": 50,
+        "RouteOperation": 150,
+        "CatalogItem": 50,
+        "FieldMeasurement": 501,
+        "MeasurementStep": 1503,
+        "MeasurementSubstep": 3001
+      },
+      "admin_identity_and_password_preserved": true,
+      "four_review_cards_connected": true,
+      "review_status_counts": {
+        "never": 0,
+        "overdue": 418,
+        "soon": 27,
+        "current": 55
+      },
+      "factory_switch_keeps_reviews_screen": true,
+      "review_rows_match_factory": true
+    }
+  }
+}

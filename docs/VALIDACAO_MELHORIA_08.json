@@ -1,0 +1,23 @@
+{
+  "release": "20261027.3",
+  "django_tests": 91,
+  "result": "passed",
+  "django_check": "passed",
+  "templates_compiled": 32,
+  "administration_shared_full_width_button": "passed",
+  "sidebar_operacional": "passed",
+  "import_action_consistent": "passed",
+  "unit_user_import_permission_preserved": "passed",
+  "existing_ui_test_updated": "profile action checked by purpose instead of shared CSS class count",
+  "browser_visual": "not executed; existing full-width component reused",
+  "zip_generated": true,
+  "base_release": "20261027.2",
+  "base_zip_sha256": "f223b4a8c9e2c97e84de11209bdb277898d50dab18a9b0c9024ed229d8f651b9",
+  "original_databases_unchanged": true,
+  "business_code_unchanged": true,
+  "css_javascript_unchanged": true,
+  "new_tests": 0,
+  "new_migrations": 0,
+  "presentation": "pre-refactor",
+  "package_filename": "facchini-gestao-de-tempos-20261027-v3.zip"
+}
