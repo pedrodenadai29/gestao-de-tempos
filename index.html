@@ -1,0 +1,130 @@
+{% extends 'base.html' %}{% load core_tags %}
+{% block title %}Visão Geral | Gestão de Tempos{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block content %}
+<header class="page-header dashboard-heading">
+  <div>
+    <span class="eyebrow">Centro de análise industrial</span>
+    <h1>Visão Geral</h1>
+    <p>Tempos de fabricação, cronoanálises e desvios que exigem avaliação da Engenharia de Processos.</p>
+  </div>
+  <div class="header-actions dashboard-primary-action">
+    <a class="btn btn-primary btn-new-measurement" href="{% url 'measurement_create' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2M9 2h6"/><path d="M19 5l1.5 1.5"/></svg>
+      <span><small>Registrar cronoanálise</small><strong>Nova aferição</strong></span>
+      <b aria-hidden="true">→</b>
+    </a>
+  </div>
+</header>
+
+<section class="dashboard-spotlight">
+  <div class="spotlight-copy">
+    <span class="eyebrow light">Pesquisa integrada</span>
+    <h2>Localize registros sem sair da Visão Geral.</h2>
+    <p>Pesquise roteiros, identificações SAP e TOTVS, materiais, fábricas ou números de aferição.</p>
+  </div>
+  <div class="dashboard-search-shell">
+    <form class="filter-bar dashboard-integrated-filter" id="dashboardSearchForm" role="search" autocomplete="off">
+      <div class="filter-search dashboard-filter-search">
+        <svg class="search-field-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input name="q" id="dashboardSearchInput" placeholder="Comece a digitar para pesquisar..." aria-label="Pesquisar na base" data-dashboard-search>
+        <button class="voice-search-button" type="button" data-voice-trigger aria-label="Pesquisar por voz" data-tooltip="Dite o termo de pesquisa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>
+        </button>
+      </div>
+      <button class="btn btn-clear" type="button" id="dashboardSearchClear" data-dashboard-search-clear>Limpar filtros</button>
+    </form>
+    <div class="dashboard-search-results" id="dashboardSearchResults" hidden aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="kpi-grid executive" aria-label="Indicadores principais">
+  <article class="kpi-card"><div class="kpi-icon">⌘</div><span class="kpi-label">Roteiros ativos</span><strong class="kpi-value">{{ route_count }}</strong><small>Referências disponíveis para comparação</small></article>
+  <article class="kpi-card info"><div class="kpi-icon">≡</div><span class="kpi-label">Operações catalogadas</span><strong class="kpi-value">{{ operation_count }}</strong><small>Tempos detalhados de fabricação</small></article>
+  <article class="kpi-card success"><div class="kpi-icon">◷</div><span class="kpi-label">Aferições registradas</span><strong class="kpi-value">{{ measurement_count }}</strong><small>{{ validated_count }} registros validados</small></article>
+  <article class="kpi-card warning"><div class="kpi-icon">△</div><span class="kpi-label">Aguardando análise</span><strong class="kpi-value">{{ pending_count }}</strong><small>Registros concluídos ou em revisão</small></article>
+</section>
+
+<div class="dashboard-primary-grid">
+  <section class="panel table-panel dashboard-divergence-panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">Prioridade técnica</span><h2>Maiores divergências recentes</h2></div>
+      <a href="{% url 'measurement_list' %}">Ver todas →</a>
+    </div>
+    {% if divergent %}
+    <div class="table-wrap dashboard-scroll-list dashboard-priority-scroll" tabindex="0" aria-label="Lista completa de divergências, da maior para a menor">
+      <table class="data-table">
+        <thead><tr><th>Item</th><th>Fábrica</th><th>Aferição</th><th>Tempo homem</th><th>Desvio</th></tr></thead>
+        <tbody>
+          {% for row in divergent %}
+          <tr>
+            <td><a class="table-primary" href="{% url 'item_detail' row.measurement.item_id %}">{{ row.measurement.item.code }}</a><small>{{ row.measurement.item.description }}</small></td>
+            <td>{{ row.measurement.factory.name }}</td>
+            <td><a href="{% url 'measurement_detail' row.measurement.pk %}">{{ row.measurement.number }}</a></td>
+            <td class="time-value"><strong>{{ row.metrics.labor_per_unit_seconds|minutes_per_piece }}</strong></td>
+            <td><span class="heat-cell {{ row.metrics.classification|status_class }}">{{ row.metrics.deviation_percent|percent }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<div class="empty-state"><span class="empty-icon">≍</span><strong>Nenhuma comparação disponível.</strong><p>Associe roteiros aos itens e conclua aferições para habilitar a análise.</p></div>{% endif %}
+  </section>
+
+  <div class="stack-panels dashboard-insights">
+    <section class="panel measurement-status-panel">
+      <div class="panel-heading"><div><span class="eyebrow">Fluxo de validação</span><h2>Panorama das aferições</h2></div></div>
+      <div class="status-visual">
+        <div class="status-donut" style="--validated-angle: {{ validated_angle_css }}deg"><span><strong>{{ validated_count }}</strong><small>validadas</small></span></div>
+        <div class="status-legend">
+          {% for status in status_distribution %}
+          <div><i class="{{ status.css_class }}"></i><span><strong>{{ status.label }}</strong><small>{{ status.percent|number_pt:1 }}% do total</small></span><b>{{ status.value }}</b></div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel adherence-panel">
+      <div class="panel-heading"><div><span class="eyebrow">Consistência operacional</span><h2>Aderência por fábrica</h2></div></div>
+      {% if factory_adherence %}
+      <div class="factory-coverage dashboard-scroll-list" tabindex="0" aria-label="Lista completa de aderência por fábrica">
+        {% for row in factory_adherence %}<div class="factory-row"><div><strong>{{ row.name }}</strong><span>desvio médio {{ row.deviation|percent }}</span></div><div class="progress-track"><i style="width:{{ row.adherence_css }}%"></i></div><strong>{{ row.adherence|number_pt:1 }}%</strong></div>{% endfor %}
+      </div>
+      {% else %}<div class="empty-state compact"><strong>Sem amostra suficiente.</strong><p>O indicador será composto conforme as aferições forem concluídas.</p></div>{% endif %}
+    </section>
+
+    <section class="panel deviation-distribution-panel">
+      <div class="panel-heading"><div><span class="eyebrow">Qualidade do padrão</span><h2>Distribuição dos desvios</h2></div><strong class="panel-heading-metric">{{ average_abs_deviation|number_pt:1 }}% <small>desvio médio</small></strong></div>
+      {% if comparable_count %}
+      <div class="deviation-distribution" aria-label="Distribuição de {{ comparable_count }} comparações">
+        <div class="distribution-track">
+          {% for row in deviation_distribution %}<i class="{{ row.css_class }}" style="width:{{ row.percent_css }}%" title="{{ row.label }}: {{ row.value }}"></i>{% endfor %}
+        </div>
+        <div class="distribution-legend">
+          {% for row in deviation_distribution %}<div><i class="{{ row.css_class }}"></i><span><strong>{{ row.label }}</strong><small>{{ row.percent|number_pt:1 }}% da base comparável</small></span><b>{{ row.value }}</b></div>{% endfor %}
+        </div>
+      </div>
+      {% else %}<div class="empty-state compact"><strong>Sem comparações válidas.</strong><p>O painel será preenchido quando houver aferições associadas a um roteiro.</p></div>{% endif %}
+    </section>
+  </div>
+</div>
+
+<div class="dashboard-secondary-grid top-gap">
+  <section class="panel process-load-panel">
+    <div class="panel-heading"><div><span class="eyebrow">Carga de processo</span><h2>Roteiros com maior tempo homem</h2></div><a href="{% url 'route_list' %}">Abrir base →</a></div>
+    <p class="panel-context">Referências com maior concentração de minutos por peça, úteis para priorizar capacidade e melhoria de método.</p>
+    <div class="mini-bars compact-bars dashboard-scroll-list" data-dashboard-feed="routes" data-next-page="{% if routes_have_more %}2{% else %}0{% endif %}" tabindex="0" aria-label="Lista completa de roteiros ordenada pelo maior tempo homem">
+      {% for route in largest_routes %}<a class="mini-bar-row feed-row" href="{% url 'route_detail' route.pk %}"><span title="{{ route.description }}">{{ route.description|truncatechars:52 }}</span><div><i style="width:{% widthratio route.labor_total largest_route_max 100 %}%"></i></div><strong>{{ route.labor_total|minutes_per_piece }}</strong></a>
+      {% empty %}<div class="empty-inline">Importe os roteiros para visualizar este indicador.</div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="panel recent-panel">
+    <div class="panel-heading"><div><span class="eyebrow">Atividade recente</span><h2>Últimas aferições</h2></div></div>
+    <div class="attention-list dashboard-scroll-list" data-dashboard-feed="measurements" data-next-page="{% if recent_measurements_has_more %}2{% else %}0{% endif %}" tabindex="0" aria-label="Lista completa de aferições da mais recente para a mais antiga">
+      {% for measurement in recent_measurements %}<a class="attention-item" href="{% url 'measurement_detail' measurement.pk %}"><span class="attention-icon {% if measurement.status == 'VALIDATED' %}success{% else %}warning{% endif %}">◷</span><span><strong>{{ measurement.item.code }} · {{ measurement.factory.name }}</strong><small>{{ measurement.number }} · {{ measurement.measurement_date|date:'d/m/Y H:i' }}</small></span><span class="status-badge {{ measurement.status|status_class }}">{{ measurement.get_status_display }}</span></a>
+      {% empty %}<div class="empty-inline">Nenhuma aferição registrada.</div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
