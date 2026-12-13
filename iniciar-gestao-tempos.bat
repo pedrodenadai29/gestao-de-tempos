@@ -34,7 +34,7 @@ if errorlevel 1 goto :directory_error
 title Gestao de Tempos - %PROFILE_LABEL%
 > "%LOG_FILE%" echo GESTAO DE TEMPOS - LOG DE INICIALIZACAO
 >>"%LOG_FILE%" echo Inicio: %date% %time%
->>"%LOG_FILE%" echo Pasta: %CD%
+>>"%LOG_FILE%" echo Pasta: "%CD%"
 
 echo ============================================================
 echo  GESTAO DE TEMPOS - PREPARACAO E INICIALIZACAO
@@ -110,7 +110,7 @@ echo Login principal: pcicilini
 echo A senha anterior foi preservada. Novos acessos: consulte o arquivo acessos-iniciais do ambiente.
 echo Para encerrar o servidor, pressione CTRL+C nesta janela.
 echo O diagnostico fica salvo em:
-echo %LOG_FILE%
+echo "%LOG_FILE%"
 echo.
 >>"%LOG_FILE%" echo Iniciando servidor em %APP_URL%.
 "%VENV_PY%" manage.py runserver 127.0.0.1:%APP_PORT% --noreload >>"%LOG_FILE%" 2>&1
@@ -179,35 +179,72 @@ exit /b 0
 :server_stopped
 echo.
 echo O servidor foi encerrado.
-echo Log: %LOG_FILE%
+echo Log: "%LOG_FILE%"
 echo.
 pause
 exit /b 0
 
 :ensure_virtual_environment
-if exist "%VENV_PY%" goto :validate_virtual_environment
-call :status "[1/7] Criando o ambiente virtual..."
+if not exist ".venv" goto :find_base_python
+if not exist "%VENV_PY%" goto :rebuild_virtual_environment
+"%VENV_PY%" -c "import sys; print('Python', sys.version.split()[0]); raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >>"%LOG_FILE%" 2>&1
+if not errorlevel 1 goto :virtual_environment_ready
+
+:rebuild_virtual_environment
+call :status "[1/7] O ambiente .venv esta incompleto, incompativel ou nao pode ser executado."
+call :status "Procurando Python 3.12 ou superior antes de preservar e recriar o ambiente..."
+
+:find_base_python
+set "BASE_PYTHON_LAUNCHER="
+set "BASE_PYTHON_OPTION="
 
 where py.exe >>"%LOG_FILE%" 2>&1
 if errorlevel 1 goto :try_python_command
 py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >>"%LOG_FILE%" 2>&1
+if not errorlevel 1 goto :use_python_launcher
+py -3.12 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >>"%LOG_FILE%" 2>&1
 if errorlevel 1 goto :try_python_command
-py -3 -m venv ".venv" >>"%LOG_FILE%" 2>&1
-if errorlevel 1 goto :virtual_environment_creation_failed
-goto :validate_virtual_environment
+set "BASE_PYTHON_OPTION=-3.12"
+goto :python_launcher_selected
+
+:use_python_launcher
+set "BASE_PYTHON_OPTION=-3"
+
+:python_launcher_selected
+set "BASE_PYTHON_LAUNCHER=py.exe"
+goto :create_virtual_environment
 
 :try_python_command
 where python.exe >>"%LOG_FILE%" 2>&1
 if errorlevel 1 goto :python_not_available
 python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >>"%LOG_FILE%" 2>&1
 if errorlevel 1 goto :python_not_available
-python -m venv ".venv" >>"%LOG_FILE%" 2>&1
+set "BASE_PYTHON_LAUNCHER=python.exe"
+
+:create_virtual_environment
+if not exist ".venv" goto :create_new_virtual_environment
+call :preserve_virtual_environment
+if errorlevel 1 exit /b 1
+
+:create_new_virtual_environment
+call :status "[1/7] Criando o ambiente virtual com o Python instalado neste computador..."
+"%BASE_PYTHON_LAUNCHER%" %BASE_PYTHON_OPTION% -m venv ".venv" >>"%LOG_FILE%" 2>&1
 if errorlevel 1 goto :virtual_environment_creation_failed
 
 :validate_virtual_environment
-"%VENV_PY%" -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >>"%LOG_FILE%" 2>&1
+"%VENV_PY%" -c "import sys; print('Python', sys.version.split()[0]); raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >>"%LOG_FILE%" 2>&1
 if errorlevel 1 goto :virtual_environment_invalid
+
+:virtual_environment_ready
 call :status "[1/7] Ambiente Python 3.12 ou superior validado."
+exit /b 0
+
+:preserve_virtual_environment
+set "VENV_BACKUP_DIR=.venv-backup-%RANDOM%-%RANDOM%"
+if exist "%VENV_BACKUP_DIR%" goto :preserve_virtual_environment
+ren ".venv" "%VENV_BACKUP_DIR%" >>"%LOG_FILE%" 2>&1
+if errorlevel 1 goto :virtual_environment_backup_failed
+call :status "Ambiente anterior preservado em %VENV_BACKUP_DIR%."
 exit /b 0
 
 :ensure_dependencies
@@ -239,7 +276,7 @@ exit /b 1
 
 :package_incomplete
 set "FAILURE_MESSAGE=Pacote incompleto ou executado diretamente de dentro do ZIP."
->>"%LOG_FILE%" echo Arquivo obrigatorio ausente na pasta %CD%.
+>>"%LOG_FILE%" echo Arquivo obrigatorio ausente na pasta "%CD%".
 echo ERRO: os arquivos do sistema nao foram encontrados ao lado do BAT.
 echo.
 echo 1. Feche esta janela.
@@ -285,15 +322,19 @@ set "FAILURE_MESSAGE=A verificacao interna do Django encontrou um erro."
 goto :failure
 
 :python_not_available
-set "FAILURE_MESSAGE=Python 3.12 ou superior nao foi encontrado no PATH."
+set "FAILURE_MESSAGE=Python 3.12 ou superior nao foi encontrado. Instale-o em python.org, habilite Add python.exe to PATH e execute novamente. A pasta .venv anterior foi mantida."
 exit /b 1
 
 :virtual_environment_creation_failed
-set "FAILURE_MESSAGE=Nao foi possivel criar a pasta .venv."
+set "FAILURE_MESSAGE=Nao foi possivel criar a pasta .venv. Se havia um ambiente anterior, ele permanece na pasta .venv-backup indicada no log."
+exit /b 1
+
+:virtual_environment_backup_failed
+set "FAILURE_MESSAGE=Nao foi possivel preservar a pasta .venv. Feche os processos Python deste sistema e execute novamente. Nenhum ambiente foi excluido."
 exit /b 1
 
 :virtual_environment_invalid
-set "FAILURE_MESSAGE=A pasta .venv existe, mas nao usa Python 3.12 ou superior. Renomeie ou exclua .venv e execute novamente."
+set "FAILURE_MESSAGE=O Python do novo ambiente .venv nao iniciou corretamente ou tem versao inferior a 3.12. Consulte o diagnostico abaixo."
 exit /b 1
 
 :pip_unavailable
@@ -326,7 +367,7 @@ call :show_log_tail
 echo ------------------------------------------------------------
 echo.
 echo O log completo foi salvo em:
-echo %LOG_FILE%
+echo "%LOG_FILE%"
 echo.
 echo Esta janela permanecera aberta para que o erro possa ser lido.
 pause
@@ -340,7 +381,8 @@ exit /b 0
 :show_log_tail
 where powershell.exe >nul 2>&1
 if errorlevel 1 goto :show_full_log
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -LiteralPath $args[0] -Tail 35" "%LOG_FILE%"
+powershell.exe -NoProfile -NonInteractive -Command "Get-Content -LiteralPath $env:LOG_FILE -Tail 35 -ErrorAction Stop"
+if errorlevel 1 goto :show_full_log
 exit /b 0
 
 :show_full_log

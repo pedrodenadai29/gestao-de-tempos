@@ -50,7 +50,7 @@ class AuditMaintenanceTests(TestCase):
                 for model in apps.get_app_config('core').get_models(include_auto_created=True)
                 if model is not AuditLog}
 
-    def test_only_demo-admin_has_button_and_server_permission_even_if_other_user_is_superuser(self):
+    def test_only_demo_admin_has_button_and_server_permission_even_if_other_user_is_superuser(self):
         for account in [self.reader, self.local, self.other_admin]:
             self.client.force_login(account)
             self.assertFalse(can_clear_audit(account))
