@@ -2,6 +2,17 @@
 
 Este histórico público resume capacidades técnicas sem expor usuários, unidades, volumes operacionais ou decisões internas da organização.
 
+## 2026-12-12 — Dois inicializadores completos — 20261212.2
+
+- REAL e TESTE agora são BATs completos e independentes. O terceiro
+  `iniciar-gestao-tempos.bat` foi removido.
+- Cada arquivo fixa seu próprio perfil, banco, log e porta, mesmo quando o
+  processo recebe uma variável de perfil diferente do ambiente externo.
+- Ambos incluem a recuperação da `.venv` e a correção da leitura do log.
+- A versão `20261212.2` aparece na tela e no diagnóstico para identificar a
+  atualização aplicada. Incluído guia de substituição dos inicializadores.
+- Testes ampliados para os dois arquivos sem a presença do BAT genérico.
+
 ## 2026-12-12 — Correção da inicialização no Windows
 
 - Recuperação de `.venv` copiado de outro computador, incompleto ou com Python

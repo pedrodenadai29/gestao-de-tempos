@@ -25,7 +25,6 @@ class WindowsLauncherTests(unittest.TestCase):
         self.project = Path(temporary.name) / "Gestao de Tempos (teste) & D'Agua!"
         self.project.mkdir()
         for name in (
-            'iniciar-gestao-tempos.bat',
             'iniciar-gestao-tempos-real.bat',
             'iniciar-gestao-tempos-teste.bat',
         ):
@@ -88,6 +87,7 @@ class WindowsLauncherTests(unittest.TestCase):
 
     def assert_ready(self, result, profile='TEST'):
         self.assertEqual(result.returncode, 0, result.diagnostic)
+        self.assertIn('Inicializador 20261212.2', result.diagnostic)
         self.assertIn('Preparacao concluida com sucesso.', result.diagnostic)
         python = self.project / '.venv' / 'Scripts' / 'python.exe'
         version = json.loads(subprocess.check_output(
@@ -139,11 +139,26 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assert_ready(self.run_launcher())
         self.assert_original_preserved()
 
+    def test_real_environment_recovers_without_a_third_launcher(self):
+        (self.project / '.venv').mkdir()
+        (self.project / '.venv' / 'original.marker').write_text('preserve original environment')
+        self.assert_ready(self.run_launcher('real'), profile='REAL')
+        self.assert_original_preserved()
+
+    def test_both_launchers_ignore_the_opposite_inherited_profile(self):
+        self.create_environment()
+        for suffix, expected, inherited in [('real', 'REAL', 'TEST'), ('teste', 'TEST', 'REAL')]:
+            with self.subTest(profile=expected):
+                (self.project / 'commands.jsonl').unlink(missing_ok=True)
+                self.assert_ready(self.run_launcher(suffix, GESTAO_TEMPOS_PROFILE=inherited),
+                                  profile=expected)
+                self.assertFalse(list(self.project.glob('.venv-backup-*')))
+
     @unittest.skipUnless(os.environ.get('GESTAO_TEST_PYTHON_311'),
                          'Set GESTAO_TEST_PYTHON_311 to exercise an actual Python 3.11 venv')
     def test_old_python_environment_preserved_and_rebuilt(self):
         self.create_environment(os.environ['GESTAO_TEST_PYTHON_311'])
-        self.assert_ready(self.run_launcher())
+        self.assert_ready(self.run_launcher('real'), profile='REAL')
         self.assert_original_preserved()
 
     def test_missing_python_preserves_environment_and_shows_log(self):
@@ -153,15 +168,17 @@ class WindowsLauncherTests(unittest.TestCase):
         original = configuration.read_bytes()
         system32 = Path(os.environ['SystemRoot']) / 'System32'
         powershell = system32 / 'WindowsPowerShell' / 'v1.0'
-        result = self.run_launcher(PATH=os.pathsep.join(map(str, (system32, powershell))))
-        self.assertEqual(result.returncode, 1, result.diagnostic)
-        self.assertIn('Python 3.12 ou superior nao foi encontrado.', result.diagnostic)
-        self.assertIn('GESTAO DE TEMPOS - LOG DE INICIALIZACAO', result.stdout)
-        self.assertNotIn('ParameterArgumentValidationErrorNullNotAllowed', result.diagnostic)
-        self.assertEqual(configuration.read_bytes(), original)
-        self.assertTrue((self.project / '.venv' / 'original.marker').exists())
-        self.assertFalse(list(self.project.glob('.venv-backup-*')))
-        self.assertFalse((self.project / 'commands.jsonl').exists())
+        for profile in ('real', 'teste'):
+            with self.subTest(profile=profile):
+                result = self.run_launcher(profile, PATH=os.pathsep.join(map(str, (system32, powershell))))
+                self.assertEqual(result.returncode, 1, result.diagnostic)
+                self.assertIn('Python 3.12 ou superior nao foi encontrado.', result.diagnostic)
+                self.assertIn('GESTAO DE TEMPOS - LOG DE INICIALIZACAO', result.stdout)
+                self.assertNotIn('ParameterArgumentValidationErrorNullNotAllowed', result.diagnostic)
+                self.assertEqual(configuration.read_bytes(), original)
+                self.assertTrue((self.project / '.venv' / 'original.marker').exists())
+                self.assertFalse(list(self.project.glob('.venv-backup-*')))
+                self.assertFalse((self.project / 'commands.jsonl').exists())
 
     def test_diagnostic_works_without_powershell(self):
         system32 = str(Path(os.environ['SystemRoot']) / 'System32')
@@ -173,10 +190,12 @@ class WindowsLauncherTests(unittest.TestCase):
 
     def test_original_django_diagnostic_visible(self):
         self.create_environment()
-        result = self.run_launcher(FAKE_CHECK_FAIL='1')
-        self.assertEqual(result.returncode, 1, result.diagnostic)
-        self.assertIn('DIAGNOSTICO ORIGINAL: verificacao simulada falhou', result.stdout)
-        self.assertNotIn('ParameterArgumentValidationErrorNullNotAllowed', result.diagnostic)
+        for profile in ('real', 'teste'):
+            with self.subTest(profile=profile):
+                result = self.run_launcher(profile, FAKE_CHECK_FAIL='1')
+                self.assertEqual(result.returncode, 1, result.diagnostic)
+                self.assertIn('DIAGNOSTICO ORIGINAL: verificacao simulada falhou', result.stdout)
+                self.assertNotIn('ParameterArgumentValidationErrorNullNotAllowed', result.diagnostic)
 
 
 if __name__ == '__main__':

@@ -40,9 +40,9 @@ O manifesto da entrega inclui todos os arquivos distribuídos e os hashes. Esta 
 | `gestao_tempos/urls.py` | 16 | Módulo existente, descrito no Mapa Mestre e no inventário histórico. |
 | `gestao_tempos/wsgi.py` | 6 | Módulo existente, descrito no Mapa Mestre e no inventário histórico. |
 | `index.html` | 130 | Template de .. |
-| `iniciar-gestao-tempos-real.bat` | 6 | Inicialização Windows do perfil ou fluxo comum. |
-| `iniciar-gestao-tempos-teste.bat` | 6 | Inicialização Windows do perfil ou fluxo comum. |
-| `iniciar-gestao-tempos.bat` | 348 | Inicialização Windows do perfil ou fluxo comum. |
+| `iniciar-gestao-tempos-real.bat` | 392 | Inicialização Windows completa do ambiente REAL. |
+| `iniciar-gestao-tempos-teste.bat` | 392 | Inicialização Windows completa do ambiente TESTE. |
+| `LEIA_ATUALIZACAO_DOS_INICIALIZADORES.txt` | 46 | Guia para substituir os dois inicializadores em uma instalação existente. |
 | `manage.py` | 8 | Módulo existente, descrito no Mapa Mestre e no inventário histórico. |
 | `static/css/style.css` | 7434 | Temas, componentes e responsividade. |
 | `static/js/script.js` | 2124 | Navegação, editor, filtros, sessão e armazenamento isolado. |

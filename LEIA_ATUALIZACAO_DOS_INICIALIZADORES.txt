@@ -1,0 +1,46 @@
+GESTAO DE TEMPOS - ATUALIZACAO DOS INICIALIZADORES
+Versao: 20261212.2
+
+O QUE ESTE PACOTE CONTEM
+- iniciar-gestao-tempos-real.bat: ambiente REAL, porta 8000.
+- iniciar-gestao-tempos-teste.bat: ambiente TESTE, porta 8001.
+- Este guia.
+
+Os dois BATs sao completos. Nenhum depende de um terceiro inicializador.
+Este e um pacote de atualizacao para sua pasta existente do Gestao de Tempos;
+nao e uma copia completa do sistema.
+
+COMO APLICAR
+1. Feche as janelas de inicializacao anteriores.
+2. Extraia este ZIP dentro da pasta existente facchini-gestao-de-tempos,
+   a mesma pasta que contem manage.py e requirements.txt.
+3. Confirme a substituicao dos dois BATs REAL e TESTE existentes.
+4. Remova dessa pasta somente o antigo iniciar-gestao-tempos.bat, sem
+   REAL ou TESTE no nome. Ele nao e mais necessario.
+5. Execute iniciar-gestao-tempos-real.bat ou iniciar-gestao-tempos-teste.bat.
+
+CONFIRMACAO DA ATUALIZACAO
+O cabecalho da janela deve mostrar: Inicializador 20261212.2
+Se essa linha nao aparecer, voce esta executando uma copia antiga do BAT.
+
+PYTHON E AMBIENTE VIRTUAL
+E necessario ter Python 3.12 ou superior instalado neste computador.
+Se o Python nao for encontrado, instale-o pelo site oficial python.org,
+habilite Add python.exe to PATH e execute o BAT novamente.
+Um .venv valido e reutilizado. Se estiver incompleto, incompativel ou
+apontando para outro computador, o BAT procura Python compativel, preserva
+o ambiente antigo em .venv-backup-* e cria outro automaticamente.
+As dependencias podem precisar de internet para a reinstalacao.
+
+DADOS EXISTENTES
+Mantenha os bancos .sqlite3, o .env, a pasta media e seus demais arquivos.
+A atualizacao substitui somente os inicializadores. O fluxo de preparacao
+do sistema continua existente: verifica migracoes, faz backup antes de
+atualizacoes quando necessario e prepara os acessos.
+REAL continua sem carga automatica de dados de demonstracao.
+TESTE continua usando sua propria base de demonstracao.
+
+EM CASO DE FALHA
+A janela mostra o diagnostico e permanece aberta para leitura.
+REAL: inicializacao-gestao-tempos-real.log
+TESTE: inicializacao-gestao-tempos-teste.log
