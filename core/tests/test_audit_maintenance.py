@@ -12,7 +12,7 @@ from django.db.models.signals import post_delete
 from django.test import Client, TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 
-from core.access import can_clear_audit
+from core.access import AUDIT_CLEANER_USERNAME, can_clear_audit
 from core.audit_maintenance import clear_audit_logs
 from core.models import AuditLog, MeasurementValidation, UserFactoryAccess
 from . import test_factory_access_and_reviews as fixtures
@@ -24,6 +24,10 @@ class AuditMaintenanceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         fixtures.FactoryAccessTests.setUpTestData.__func__(cls)
+        # Esta classe testa a política nominal existente, com um usuário sintético.
+        # As demais suítes mantêm o administrador genérico de demonstração.
+        cls.owner.username = AUDIT_CLEANER_USERNAME
+        cls.owner.save(update_fields=['username'])
         cls.other_admin = get_user_model().objects.create_user('outro_admin', is_staff=True, is_superuser=True)
         UserFactoryAccess.objects.create(user=cls.other_admin, can_view_all=True, can_edit_all=True, can_validate=True)
 
