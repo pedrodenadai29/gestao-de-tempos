@@ -160,9 +160,13 @@ def route_available_for_factory(route, factory_id):
     return not route.factories.exists() or route.factories.filter(pk=factory_id).exists()
 
 
+# Identidade nominal já exigida pela política de limpeza; uma única fonte.
+AUDIT_CLEANER_USERNAME = 'pcicilini'
+
+
 def can_clear_audit(user):
     return bool(user and user.is_authenticated and user.is_active
-        and user.username.casefold() == 'pcicilini'
+        and user.username.casefold() == AUDIT_CLEANER_USERNAME
         and user.is_staff and user.is_superuser and policy_for(user).can_edit_all)
 
 
