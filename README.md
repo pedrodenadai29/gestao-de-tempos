@@ -1,6 +1,8 @@
 # Gestão de Tempos
 
-**Visibilidade:** pública · **Branch principal:** `main` · **Dados operacionais:** não incluídos
+**Demonstração:** Aplicação Django local; dados operacionais não incluídos e massa de demonstração opcional.
+
+**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/gestao-de-tempos/actions)
 
 ## Visão geral
 
