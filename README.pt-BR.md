@@ -2,7 +2,7 @@
 
 **Demonstração:** Aplicação Django local; dados operacionais não incluídos e massa de demonstração opcional.
 
-**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/gestao-de-tempos/actions)
+**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/industrial-time-study-management/actions)
 
 ## Visão geral
 
