@@ -1,60 +1,51 @@
-# Gestão de Tempos
+# Industrial Time Study Management
 
-**Demonstração:** Aplicação Django local; dados operacionais não incluídos e massa de demonstração opcional.
+[Português (Brasil)](README.pt-BR.md) · [Automated checks](https://github.com/pedrodenadai29/gestao-de-tempos/actions) · [Visual portfolio](https://github.com/pedrodenadai29/pedrodenadai29/blob/main/docs/portfolio-previews.md)
 
-**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/gestao-de-tempos/actions)
+## Overview
 
-## Visão geral
+Django application for industrial time studies, production routings, operation measurements, deviation analysis and configurable review cycles. The public version includes generic documentation and optional synthetic demonstration data.
 
-Aplicação Django para gestão de estudos de tempos industriais, roteiros, operações, aferições, análise de desvios e ciclos de revisão. Esta publicação é uma versão de portfólio, com código-fonte e documentação técnica genérica.
+## Features
 
-## Funcionalidades
+- Plant, material, routing and operation registration.
+- Measurements, steps, micro-steps, evidence and technical review.
+- Coverage, recurring review cycles, time comparison and deviation analysis.
+- Server-side plant authorization, general and restricted access profiles, local knowledge assistant and change audit.
 
-- Cadastro de fábricas de demonstração, materiais, roteiros e operações.
-- Aferições de tempos, etapas, microetapas, evidências e validação técnica.
-- Cobertura e revisões periódicas configuráveis.
-- Comparação de tempos e análise de desvios.
-- Perfis de acesso geral e restrito à unidade.
-- Assistente local de consulta e auditoria de alterações.
+## Visual demonstration
 
-## Tecnologias
+A screenshot is not included until the local Django environment and synthetic data setup can be safely verified.
 
-Python 3.12+, Django, SQLite, HTML, CSS e JavaScript. A autorização por unidade é aplicada no servidor.
+## Technology stack
 
-## Execução local
+Python 3.12+ as documented, Django, SQLite, HTML, CSS and JavaScript. Compatible interpreter and package versions must be verified when installing dependencies.
 
-1. Crie e ative um ambiente virtual Python.
-2. Instale as dependências:
+## Installation and usage
 
-```bash
-pip install -r requirements.txt
-```
-
-3. Copie `.env.example` para `.env` e configure uma `DJANGO_SECRET_KEY` exclusiva.
-4. Execute:
+Create and activate a virtual environment. Install requirements, copy `.env.example` to `.env` and set a unique `DJANGO_SECRET_KEY`.
 
 ```bash
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Acesse `http://127.0.0.1:8000`. Para criar uma massa de demonstração no ambiente de teste, use o comando `seed_demo_data` somente após configurar um usuário local de demonstração.
+Open `http://127.0.0.1:8000`. Use `seed_demo_data` only in a local test environment after creating a demonstration user.
 
-## Testes
+Documented test commands:
 
 ```bash
 python manage.py check
 python manage.py test
 ```
 
-## Segurança e privacidade
+## Data, security and limitations
 
-O repositório público não contém bancos operacionais, planilhas de produção, arquivos de mídia, logs, backups, credenciais ou dados pessoais. Utilize somente dados sintéticos. Nunca publique `.env`, bancos SQLite ou arquivos de acesso inicial. A autorização do servidor deve ser mantida; não exponha o servidor de desenvolvimento à rede.
+Keep real databases, spreadsheets, media, logs, backups, credentials and personal information out of Git. Use only synthetic data for demonstrations. Do not expose the development server or bypass plant-level authorization.
 
-## Estrutura
+## Project documentation
 
-- `core/`: modelos, regras de negócio, views, serviços, permissões e testes.
-- `gestao_tempos/`: configuração Django.
-- `templates/` e `static/`: interface.
-- `docs/ARQUIVOS.md`: inventário técnico.
-- `PROJECT_CONTEXT.md`, `ARCHITECTURE.md` e `CHANGELOG.md`: documentação pública resumida.
+[Project context](PROJECT_CONTEXT.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [File inventory](docs/ARQUIVOS.md) · [Security](SECURITY.md)
+
+The original Portuguese documentation is preserved in [README.pt-BR.md](README.pt-BR.md), including additional configuration details and limitations.
